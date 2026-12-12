@@ -1,0 +1,31 @@
+# General environment (training + data verification) as a container, for machines
+# where the host lacks gcc/ffmpeg and there is no sudo (e.g. gpu01).
+# Same packages as `make install-gen`: uv syncs the repo's uv.lock into a named
+# volume at first start (see run_gen.sh), so the image stays small.
+FROM ubuntu:22.04
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG USER_UID=1000
+ARG USER_GID=1000
+
+# build-essential/cmake: source builds in uv.lock (e.g. evdev).
+# ffmpeg: torchcodec / lerobot video decoding. git: uv workspace + hf.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential cmake ffmpeg git ca-certificates curl \
+        libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:0.8.22 /uv /uvx /usr/local/bin/
+
+# Run as the host user so files written into the bind mount keep host ownership.
+RUN groupadd -g ${USER_GID} dev && useradd -m -u ${USER_UID} -g ${USER_GID} -s /bin/bash dev \
+    && mkdir -p /opt/venv /home/dev/.cache /home/dev/.local/share/uv \
+    && chown -R dev:dev /opt/venv /home/dev
+
+USER dev
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_LINK_MODE=copy \
+    HF_LEROBOT_HOME=/workspace/physicalai/datasets \
+    PATH=/opt/venv/bin:$PATH
+WORKDIR /workspace/physicalai
+CMD ["/bin/bash"]
