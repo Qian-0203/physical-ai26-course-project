@@ -8,7 +8,40 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 
 | It | Dataset (HF repo @ commit) | Episodes (SM / teleop / own) | Collect seeds | Specs met? | Policy + key hparams | Checkpoint (HF @ commit) | Rollout seed / N | Success (all) | Success in-dist / out-dist | Decision for next iteration |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | | | | | | | 42 / 50 | | | |
+| 1 | `Qian0203/cup_stacking_r1` (local on gpu01, not uploaded yet) | 125 / 0 / 0 | 3 | | | | 42 / 50 | | | |
+
+## Data collection notes (before iteration 1)
+
+All runs on gpu01 (RTX 5060 Ti 16 GB), state machine, headless. Logs in `group/logs/` on gpu01 (not committed).
+
+| Run | Ranges | Seed | Recorded | Attempts | Successes | Note |
+|---|---|---|---|---|---|---|
+| Smoke test | original | — | no | 1 | 1 | environment works |
+| Widened test | eval ranges (commit 1b4bd3a) | 1 | no | 10 | 9 | |
+| Pilot `cup_stacking_it1` | eval ranges | 1 | yes | 50 | 28 | dataset loads; 28 eps, 16 660 frames, 60 fps |
+| Diagnostic (baseline) | eval ranges | 2 | no | 40 | 22 | per-phase positions logged (`group/diag/`) |
+| A/B try 1: adaptive phases | eval ranges | 2 | no | 2 | 0 | phase 5 pushed 120 steps; cup slid off the rim |
+| A/B try 2: adaptive phases | eval ranges | 2 | no | 15 | 5 | phases ended early; grasp ~1.5 cm higher; cup knocked off after release (baseline 10/15) |
+| A/B try 3: adaptive, min = original lengths | eval ranges | 2 | no | 15 | 8 | baseline 10/15 on the same layouts |
+
+Failure analysis of the baseline diagnostic (state machine with fixed phase lengths, eval ranges):
+- 12/18 failures: missed grasp. The gripper had not finished descending when the fixed-length
+  approach phase ended (11 cm above the cup vs 7.8 cm in successes); blue cup at the far edge
+  (y 6.53-6.58: 2/14 success) or left edge (x 8.80-8.85: 2/11).
+- 6/18 failures: released off-centre or the cup tipped; cups > 0.24 m apart: 3/15 success.
+- Consequence: successful demos under-cover the far corner of the eval area.
+
+Tried: end each phase when the gripper reaches its target (`_ADAPTIVE_PHASES` in
+`cup_stacking.py`, written by the group). It fixed the far-edge grasps but caused new failures
+after release and never beat the fixed timeline, so it is switched off.
+
+Decision: go back to the original (non-widened) collection ranges for round 1
+(`cup_stacking_r1`, seed 3, 160 attempts, `--num_envs 4`). The coverage gap versus the eval
+area is a known limitation to evaluate and discuss in the report.
+
+Result: 125/160 saved (78%), 74 375 frames, 60 fps, 9.9 s per episode, 768 MB; ingested into
+`stores/cup_stacking_r1`. Start positions: blue x 8.907-9.002, y 6.474-6.567; pink x 9.094-9.124,
+y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs (~95 min total).
 
 ## Notes per iteration
 

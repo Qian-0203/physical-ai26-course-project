@@ -47,6 +47,48 @@ _GRIPPER_DOWN_ROLL_W = math.pi
 _GRIPPER_DOWN_PITCH_W = 0.0
 _GRIPPER_DOWN_YAW_OFFSET_RANGE = (-0.15, 0.15)
 
+# Group 8: target-based phase switching. False = the original fixed timeline
+# (_events_dt). True = each phase ends when the gripper reaches its target
+# (see _phase_finished), bounded by min/max step counts.
+# Off: three A/B tries on the seed-2 layouts never beat the fixed timeline
+# (best 8/15 vs 10/15); see group/diag/ and group/experiments/log.md.
+_ADAPTIVE_PHASES = False
+
+# Per phase (min_steps, max_steps). min_steps = the original fixed length, so a
+# phase is never shorter than before; the reach check only EXTENDS a phase when
+# the arm has not arrived yet (far cups). Worst case 900 steps, under the
+# 1200-step (20 s) evaluation episode.
+# Why not shorter: the first A/B tries ended phases as soon as they were within
+# tolerance. Phase 1 then grasped ~1.5 cm higher on the cup and the released cup
+# got knocked off (5/15 vs 10/15 baseline on the same layouts); pushing longer
+# in phase 5 (120 steps) slid the cup off the pink cup's rim.
+_PHASE_STEPS = [
+    (160, 260),  # Phase 0: Move above the blue cup (target slides in over 160 steps)
+    (80, 160),   # Phase 1: Approach down to the blue cup
+    (20, 20),    # Phase 2: Close gripper (fixed)
+    (100, 100),  # Phase 3: Lift (fixed; its target rises with the cup)
+    (120, 240),  # Phase 4: Carry above the pink cup
+    (40, 40),    # Phase 5: Lower onto the pink cup (fixed; target is unreachable)
+    (80, 80),    # Phase 6: Open gripper, move up and away (fixed)
+]
+
+# Per phase reach tolerance (xy, z) in metres, or None for fixed-time phases.
+# Gripper-to-target error at the end of each phase in the baseline diagnostic:
+#   phase 0  successes: xy median 4.3 cm, z +8.6 cm (arm still lagging; loose)
+#   phase 1  successes: xy <= 0.8 cm, z within +-2 cm
+#            misses:    xy 1.1-2.2 cm, z +2.4-4.3 cm (too high: fingers closed on air)
+#   phase 4  successes: xy median 0.8 cm, z -1.1 cm
+#            failures:  xy median 5.6 cm, up to 15 cm (released beside the cup)
+_PHASE_REACH_TOL = [
+    (0.03, 0.05),   # Phase 0
+    (0.01, 0.015),  # Phase 1: fixes the missed grasps on far cups
+    None,           # Phase 2
+    None,           # Phase 3
+    (0.015, 0.03),  # Phase 4: fixes releasing beside the pink cup
+    None,           # Phase 5
+    None,           # Phase 6
+]
+
 _SUCCESS_X_RANGE = (-0.05, 0.05)
 _SUCCESS_Y_RANGE = (-0.05, 0.05)
 
@@ -137,6 +179,11 @@ class CupStackingStateMachine(StateMachineBase):
             40,  # Phase 5: Lower/place and release
             80,  # Phase 6: Move up and away
         ]
+        # Group 8: target-based phase switching (see _ADAPTIVE_PHASES below).
+        # Filled in by get_action() every step so advance() can see where the
+        # gripper is relative to the current phase's target.
+        self._last_target_pos_w: torch.Tensor | None = None
+        self._last_ee_pos_w: torch.Tensor | None = None
 
     # ------------------------------------------------------------------
     # StateMachineBase interface
@@ -226,6 +273,10 @@ class CupStackingStateMachine(StateMachineBase):
         else:
             target_pos_w, gripper_cmd = self._phase_lift_away(pink_cup_pos_w, num_envs, device)
 
+        # Group 8: remember this step's target and gripper position for advance().
+        self._last_target_pos_w = target_pos_w.clone()
+        self._last_ee_pos_w = self._ee_pos_w(robot).clone()
+
         return self._joint_position_franka_action(env, target_pos_w, target_quat_w, gripper_cmd)
 
     def _phase_move_above_target(self, blue_cup_pos_w, num_envs, device):
@@ -274,13 +325,40 @@ class CupStackingStateMachine(StateMachineBase):
             return
 
         self._step_count += 1
-        if self._step_count < self._events_dt[self._event]:
+        if _ADAPTIVE_PHASES:
+            if not self._phase_finished():
+                return
+        elif self._step_count < self._events_dt[self._event]:
             return
 
         self._event += 1
         self._step_count = 0
         if self._event >= len(self._events_dt):
             self._episode_done = True
+
+    def _phase_reached(self) -> bool:
+        """Group 8: True when every env's gripper is within this phase's (xy, z) tolerance."""
+        tol = _PHASE_REACH_TOL[self._event]
+        if tol is None or self._last_target_pos_w is None or self._last_ee_pos_w is None:
+            return False
+        xy_tol, z_tol = tol
+
+        err = self._last_ee_pos_w - self._last_target_pos_w
+        xy_err = torch.norm(err[:, :2], dim=1)
+        z_err = torch.abs(err[:, 2])
+
+        ok = (xy_err <= xy_tol) & (z_err <= z_tol)
+        return bool(ok.all())
+
+    def _phase_finished(self) -> bool:
+        """Group 8: end the phase once the target is reached, within (min_steps, max_steps)."""
+        min_steps, max_steps = _PHASE_STEPS[self._event]
+
+        if self._step_count < min_steps:  # too early
+            return False
+        if self._step_count >= max_steps:  # out of time
+            return True
+        return self._phase_reached()  # arrived?
 
     def reset(self) -> None:
         """Reset per-episode state while keeping setup-time Franka calibration."""
