@@ -8,7 +8,7 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 
 | It | Dataset (HF repo @ commit) | Episodes (SM / teleop / own) | Collect seeds | Specs met? | Policy + key hparams | Checkpoint (HF @ commit) | Rollout seed / N | Success (all) | Success in-dist / out-dist | Decision for next iteration |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `Qian0203/cup_stacking_r1` @ `8e0a504` (public) | 125 / 0 / 0 | 3 | | | | 42 / 50 | | | |
+| 1 | `Qian0203/cup_stacking_r1` @ `8e0a504` (public) | 125 / 0 / 0 | 3 | No: pose blue 6/16 pink 4/16, light 2/9, color refs 3/10 | | | 42 / 50 | | | |
 
 ## Data collection notes (before iteration 1)
 

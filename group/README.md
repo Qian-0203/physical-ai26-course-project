@@ -23,7 +23,7 @@
 | 12/12 | Fork 課程 repo、設定 gpu01 環境 | Pipeline | ✅ | |
 | 12/13 | Pilot 50 次 + 失敗分析 | Pipeline | ✅ | 細節見 `experiments/log.md` |
 | 12/13 | 第一輪收資料 `cup_stacking_r1` | Pipeline | ✅ | 125 筆，已上傳 HF @ `8e0a504` |
-| 12/14 | 寫 `my_specs/` + 跑 verify | Data verification | ⬜ | |
+| 12/14 | 寫 `my_specs/` + 跑 verify | Data verification | ✅ | 三軸都未達標，缺口見 `my_specs/README.md` |
 | 12/16 | 第一輪訓練（Diffusion Policy / ACT） | Policy A / B | ⬜ | |
 | 12/17 | 第一輪 rollout 50 次 + compare | Evaluation | ⬜ | |
 | 12/18 | 第二輪補資料 + 重新訓練 | Pipeline / Policy | ⬜ | |
@@ -38,6 +38,7 @@
 |---|---|
 | 資料集 | `Qian0203/cup_stacking_r1` @ `8e0a504`（125 筆示範，seed 3） |
 | 收資料成功率 | 125 / 160（78%） |
+| 資料覆蓋率（verify） | 未達標：位置 blue 6/16、pink 4/16 格；燈光 2/9 格；顏色描述 3/10 |
 | 策略成功率（rollout seed 42，50 次） | 尚未評測 |
 
 ---
@@ -64,6 +65,7 @@
 
 | 日期 | 誰 | 做了什麼 | 結果 / 連結 |
 |---|---|---|---|
+| 12/13 | Qian | 寫 my_specs（以評測範圍為標準）並 verify 第一輪 | 位置 6/16、4/16 格，燈光 2/9 格，顏色描述 3/10 → 第二輪要補 |
 | 12/13 | Qian | 第一輪收資料並上傳 | 125 筆，HF @ `8e0a504` |
 | 12/13 | Qian | 試擴大範圍 + 改 state machine，沒比原版好，改回原始設定 | [實驗紀錄](experiments/log.md) |
 | 12/12 | Qian | 建好 gpu01 環境 | smoke test 成功 |
