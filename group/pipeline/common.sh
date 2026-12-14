@@ -74,7 +74,8 @@ filled_specs() {
     local f
     for f in my_specs/*.ttl; do
         [ -e "$f" ] || continue
-        if grep -q '"TODO"' "$f"; then
+        # Only code counts: the shipped comments themselves say "TODO".
+        if sed 's/#.*//' "$f" | grep -q '"TODO"'; then
             echo "skip (still has TODO): $f" >&2
         else
             echo "$f"

@@ -24,9 +24,9 @@
 | 12/13 | Pilot 50 次 + 失敗分析 | Pipeline | ✅ | 細節見 `experiments/log.md` |
 | 12/13 | 第一輪收資料 `cup_stacking_r1` | Pipeline | ✅ | 125 筆，已上傳 HF @ `8e0a504` |
 | 12/14 | 寫 `my_specs/` + 跑 verify | Data verification | ✅ | 三軸都未達標，缺口見 `my_specs/README.md` |
-| 12/16 | 第一輪訓練（Diffusion Policy / ACT） | Policy A / B | ⬜ | |
-| 12/17 | 第一輪 rollout 50 次 + compare | Evaluation | ⬜ | |
-| 12/18 | 第二輪補資料 + 重新訓練 | Pipeline / Policy | ⬜ | |
+| 12/16 | 第一輪訓練（Diffusion Policy / ACT） | Policy A / B | 🟡 | DP 100k steps 完成（`dp_r1`）；ACT 待認領 |
+| 12/17 | 第一輪 rollout 50 次 + compare | Evaluation | 🟡 | 舊版（damping 4）3/50 作廢；助教修正後重跑中 |
+| 12/18 | 第二輪補資料 + 重新訓練 | Pipeline / Policy | 🟡 | `cup_stacking_r2` 收好：452 次成功 244 筆（54%）；位置、燈光用評測範圍，名稱/顏色各半 |
 | 12/19 | 第二輪 rollout + 前後比較 | Evaluation | ⬜ | |
 | 12/20 | 報告、投影片完成，全員彩排 | 全員 | ⬜ | |
 | 12/21 | 繳交（12:00 前） | Team leader | ⬜ | |
@@ -65,6 +65,9 @@
 
 | 日期 | 誰 | 做了什麼 | 結果 / 連結 |
 |---|---|---|---|
+| 12/14 | Qian | 合併助教的 damping / seed 修正，重跑第一輪 rollout | 舊結果 3/50 作廢；資料與模型不用重做 |
+| 12/14 | Qian | 第二輪收資料 `cup_stacking_r2` | 244 筆（452 次，54%） |
+| 12/13 | Qian | 第一輪 DP 訓練 + rollout | 舊版 rollout 成功的都是兩杯在資料範圍 3 cm 內 → 第二輪擴大範圍 |
 | 12/13 | Qian | 寫 my_specs（以評測範圍為標準）並 verify 第一輪 | 位置 6/16、4/16 格，燈光 2/9 格，顏色描述 3/10 → 第二輪要補 |
 | 12/13 | Qian | 第一輪收資料並上傳 | 125 筆，HF @ `8e0a504` |
 | 12/13 | Qian | 試擴大範圍 + 改 state machine，沒比原版好，改回原始設定 | [實驗紀錄](experiments/log.md) |
