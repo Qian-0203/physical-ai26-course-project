@@ -8,7 +8,8 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 
 | It | Dataset (HF repo @ commit) | Episodes (SM / teleop / own) | Collect seeds | Specs met? | Policy + key hparams | Checkpoint (HF @ commit) | Rollout seed / N | Success (all) | Success in-dist / out-dist | Decision for next iteration |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `Qian0203/cup_stacking_r1` @ `8e0a504` (public) | 125 / 0 / 0 | 3 | No: pose blue 6/16 pink 4/16, light 2/9, color refs 3/10 | | | 42 / 50 | | | |
+| 1 | `Qian0203/cup_stacking_r1` @ `8e0a504` (public) | 125 / 0 / 0 | 3 | No: pose blue 6/16 pink 4/16, light 2/9, color refs 3/10 | Diffusion Policy, 100k steps, batch 8 (`dp_r1`) | local `outputs/train/dp_r1` (not uploaded) | 42 / 50 | **2/50 (4%)** | pose 0/5 in vs 2/45 out; all axes 0/0 in | Collect r2 over the eval ranges |
+| 2 | `Qian0203/cup_stacking_r2` (local, not uploaded) | 244 / 0 / 0 (452 attempts) | 4 | Light 9/9, refs met; pose blue 15/16 (far corner x 8.80-8.85, y 6.53-6.58 empty), pink 16/16 | | | 42 / 50 | | | |
 
 ## Data collection notes (before iteration 1)
 
@@ -52,3 +53,12 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
 - Compare report summary + hints:
 - Failure cases seen in rollout (screenshots → `group/report/figs/`):
 - Conclusion:
+
+## Round 1 rollout notes (12/14)
+
+- The first rollout (12/13, damping 4) gave 3/50 and is superseded by the TA's fix
+  (upstream 60e3e6e: damping 10 everywhere, per-episode seeding). Log kept as
+  `outputs/rollout/20261213-122901_damping4_superseded.jsonl` on gpu01.
+- Re-run on the fixed code: 2/50, `outputs/rollout/20261214-073227.jsonl`, `--num_envs 4`.
+- `compare`: no run was in distribution on all three axes. On position alone, 0/5 in vs
+  2/45 out, so the policy also fails where round 1 has data: coverage is not the only cause.
