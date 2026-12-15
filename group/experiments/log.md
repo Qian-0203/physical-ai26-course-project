@@ -9,7 +9,8 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 | It | Dataset (HF repo @ commit) | Episodes (SM / teleop / own) | Collect seeds | Specs met? | Policy + key hparams | Checkpoint (HF @ commit) | Rollout seed / N | Success (all) | Success in-dist / out-dist | Decision for next iteration |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | `Qian0203/cup_stacking_r1` @ `8e0a504` (public) | 125 / 0 / 0 | 3 | No: pose blue 6/16 pink 4/16, light 2/9, color refs 3/10 | Diffusion Policy, 100k steps, batch 8 (`dp_r1`) | local `outputs/train/dp_r1` (not uploaded) | 42 / 50 | **2/50 (4%)** | pose 0/5 in vs 2/45 out; all axes 0/0 in | Collect r2 over the eval ranges |
-| 2 | `Qian0203/cup_stacking_r2` (local, not uploaded) | 244 / 0 / 0 (452 attempts) | 4 | Light 9/9, refs met; pose blue 15/16 (far corner x 8.80-8.85, y 6.53-6.58 empty), pink 16/16 | | | 42 / 50 | | | |
+| 2 | `Qian0203/cup_stacking_r2` (local, not uploaded) | 244 / 0 / 0 (452 attempts) | 4 | Light 9/9, refs met; pose blue 15/16 (far corner x 8.80-8.85, y 6.53-6.58 empty), pink 16/16 | Diffusion Policy, 100k steps, batch 8 (`dp_r2`, r2 only) | local `outputs/train/dp_r2` (not uploaded) | not rolled out | | | Train on r1 + r2 merged instead |
+| 2b | `Qian0203/cup_stacking_r12` = r1 + r2 merged (local, not uploaded) | 369 / 0 / 0 | 3, 4 | Not verified as one store; its r2 part is the row above | Diffusion Policy, 100k steps, batch 8 (`dp_r12`) | local `outputs/train/dp_r12` (not uploaded) | 42 / 50 | **35/50 (70%)** | No compare yet. By hand: blue in the empty far-corner cell 0/4; cups < 15 cm apart 2/5 | Upload data + checkpoints; optional: roll out `dp_r2` to separate coverage from dataset size |
 
 ## Data collection notes (before iteration 1)
 
@@ -62,3 +63,18 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
 - Re-run on the fixed code: 2/50, `outputs/rollout/20261214-073227.jsonl`, `--num_envs 4`.
 - `compare`: no run was in distribution on all three axes. On position alone, 0/5 in vs
   2/45 out, so the policy also fails where round 1 has data: coverage is not the only cause.
+
+## Round 2 notes (12/14-12/15, run from the server session)
+
+- `dp_r2`: trained on `cup_stacking_r2` alone, 12/14 05:12-13:57, W&B run `7bna35j9`. Not rolled out.
+- `cup_stacking_r12`: `lerobot-edit-dataset --operation.type=merge` of r1 + r2 (369 episodes,
+  219,555 frames). The merge ignores per-dataset roots, so it runs with
+  `HF_LEROBOT_HOME=/workspace/physicalai/datasets` (`group/logs/queue_r12.sh` on gpu01).
+- `dp_r12`: 12/14 19:21 - 12/15 04:06, W&B run `wigalpd9`, final loss 0.002.
+- Rollout: `outputs/rollout/20261215-071653.jsonl`, seed 42, 50 episodes, `--num_envs 4`,
+  on the fixed upstream code (same setup as the round 1 re-run): **35/50**, up from 2/50.
+- Where the 15 failures are: all 4 runs with the blue cup in the one cell r2 could not fill
+  (x 8.80-8.85, y 6.53-6.58) failed, as verify predicted. Cups closer than 15 cm: 2/5.
+  Name vs color wording (20/24 vs 15/26) and lighting show no clear pattern; Diffusion Policy
+  does not read the task text, so the wording gap is most likely layout noise.
+- GPU jobs on gpu01 now go through `/srv/isaac/bin/gpu_lock.sh` (shared server setup).

@@ -24,10 +24,10 @@
 | 12/13 | Pilot 50 次 + 失敗分析 | Pipeline | ✅ | 細節見 `experiments/log.md` |
 | 12/13 | 第一輪收資料 `cup_stacking_r1` | Pipeline | ✅ | 125 筆，已上傳 HF @ `8e0a504` |
 | 12/14 | 寫 `my_specs/` + 跑 verify | Data verification | ✅ | 三軸都未達標，缺口見 `my_specs/README.md` |
-| 12/16 | 第一輪訓練（Diffusion Policy / ACT） | Policy A / B | 🟡 | DP 100k steps 完成（`dp_r1`）；ACT 待認領 |
-| 12/17 | 第一輪 rollout 50 次 + compare | Evaluation | 🟡 | 舊版（damping 4）3/50 作廢；助教修正後重跑中 |
-| 12/18 | 第二輪補資料 + 重新訓練 | Pipeline / Policy | 🟡 | `cup_stacking_r2` 收好：452 次成功 244 筆（54%）；位置、燈光用評測範圍，名稱/顏色各半 |
-| 12/19 | 第二輪 rollout + 前後比較 | Evaluation | ⬜ | |
+| 12/16 | 第一輪訓練（Diffusion Policy / ACT） | Policy A / B | ✅ | DP 100k steps 完成（`dp_r1`）；ACT 沒有人做 |
+| 12/17 | 第一輪 rollout 50 次 + compare | Evaluation | ✅ | **2/50（4%）**；連資料有涵蓋的位置也失敗 |
+| 12/18 | 第二輪補資料 + 重新訓練 | Pipeline / Policy | ✅ | `cup_stacking_r2` 244 筆；r1 + r2 合併成 369 筆訓練 `dp_r12` |
+| 12/19 | 第二輪 rollout + 前後比較 | Evaluation | 🟡 | `dp_r12` **35/50（70%）**；compare 還沒跑，資料與模型還沒上傳 HF |
 | 12/20 | 報告、投影片完成，全員彩排 | 全員 | ⬜ | |
 | 12/21 | 繳交（12:00 前） | Team leader | ⬜ | |
 | 12/22 | 現場報告 | 全員 | ⬜ | |
@@ -36,10 +36,10 @@
 
 | 項目 | 數值 |
 |---|---|
-| 資料集 | `Qian0203/cup_stacking_r1` @ `8e0a504`（125 筆示範，seed 3） |
-| 收資料成功率 | 125 / 160（78%） |
-| 資料覆蓋率（verify） | 未達標：位置 blue 6/16、pink 4/16 格；燈光 2/9 格；顏色描述 3/10 |
-| 策略成功率（rollout seed 42，50 次） | 尚未評測 |
+| 資料集 | `cup_stacking_r1`（125 筆，HF @ `8e0a504`）+ `cup_stacking_r2`（244 筆）→ 合併 `cup_stacking_r12`（369 筆） |
+| 收資料成功率 | r1 125/160（78%）；r2 244/452（54%，範圍較大） |
+| 資料覆蓋率（verify） | r1 三軸都未達標；r2 燈光 9/9、顏色描述達標、位置 blue 15/16、pink 16/16 |
+| 策略成功率（rollout seed 42，50 次） | 第一輪 `dp_r1` 2/50（4%）→ 第二輪 `dp_r12` **35/50（70%）** |
 
 ---
 
@@ -65,6 +65,7 @@
 
 | 日期 | 誰 | 做了什麼 | 結果 / 連結 |
 |---|---|---|---|
+| 12/15 | Qian | r1 + r2 合併訓練 `dp_r12` 並 rollout | **35/50（70%）**，第一輪是 2/50；失敗集中在 r2 沒收到的藍杯角落（0/4） |
 | 12/14 | Qian | 合併助教的 damping / seed 修正，重跑第一輪 rollout | 舊結果 3/50 作廢；資料與模型不用重做 |
 | 12/14 | Qian | 第二輪收資料 `cup_stacking_r2` | 244 筆（452 次，54%） |
 | 12/13 | Qian | 第一輪 DP 訓練 + rollout | 舊版 rollout 成功的都是兩杯在資料範圍 3 cm 內 → 第二輪擴大範圍 |
