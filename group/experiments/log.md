@@ -10,7 +10,7 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | `Qian0203/cup_stacking_r1` @ `8e0a504` (public) | 125 / 0 / 0 | 3 | No: pose blue 6/16 pink 4/16, light 2/9, color refs 3/10 | Diffusion Policy, 100k steps, batch 8 (`dp_r1`) | local `outputs/train/dp_r1` (not uploaded) | 42 / 50 | **2/50 (4%)** | pose 0/5 in vs 2/45 out; all axes 0/0 in | Collect r2 over the eval ranges |
 | 2 | `Qian0203/cup_stacking_r2` (local, not uploaded) | 244 / 0 / 0 (452 attempts) | 4 | Light 9/9, refs met; pose blue 15/16 (far corner x 8.80-8.85, y 6.53-6.58 empty), pink 16/16 | Diffusion Policy, 100k steps, batch 8 (`dp_r2`, r2 only) | local `outputs/train/dp_r2` (not uploaded) | not rolled out | | | Train on r1 + r2 merged instead |
-| 2b | `Qian0203/cup_stacking_r12` = r1 + r2 merged (local, not uploaded) | 369 / 0 / 0 | 3, 4 | Not verified as one store; its r2 part is the row above | Diffusion Policy, 100k steps, batch 8 (`dp_r12`) | local `outputs/train/dp_r12` (not uploaded) | 42 / 50 | **35/50 (70%)** | No compare yet. By hand: blue in the empty far-corner cell 0/4; cups < 15 cm apart 2/5 | Upload data + checkpoints; optional: roll out `dp_r2` to separate coverage from dataset size |
+| 2b | `Qian0203/cup_stacking_r12` @ `c151349` (public) = r1 + r2 merged | 369 / 0 / 0 | 3, 4 | Not verified as one store; its r2 part is the row above | Diffusion Policy, 100k steps, batch 8 (`dp_r12`) | local `outputs/train/dp_r12` (not uploaded) | 42 / 50 | **35/50 (70%)** | No compare yet. By hand: blue in the empty far-corner cell 0/4; cups < 15 cm apart 2/5 | Upload data + checkpoints; optional: roll out `dp_r2` to separate coverage from dataset size |
 
 ## Data collection notes (before iteration 1)
 
@@ -78,3 +78,24 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
   Name vs color wording (20/24 vs 15/26) and lighting show no clear pattern; Diffusion Policy
   does not read the task text, so the wording gap is most likely layout noise.
 - GPU jobs on gpu01 now go through `/srv/isaac/bin/gpu_lock.sh` (shared server setup).
+- Same 50 layouts as the round 1 re-run: every layout `dp_r1` solved, `dp_r12` also solved, plus 33 more.
+- By blue-cup y (from the rollout log): y >= 6.55: 1/11, 6.50-6.55: 8/11, < 6.50: 26/28, so 10 of the
+  15 failures are at the far edge. Only 19 of 369 training demos start there (r1 12, r2 7): the state
+  machine fails there and only successes are saved. Failed layouts are 5.1 cm on average from the
+  nearest training start (blue + pink xy), successes 3.1 cm.
+- Warm light (< 4200 K) with the blue cup not at the far edge: 11/15 vs 23/24 at >= 4200 K
+  (r1 has no demos below 4200 K, r2 has 89). Far edge and warm light together: 0/8.
+- Start-position coverage of the training data:
+
+  | Dataset | Blue x | Blue y | Pink x | Pink y | Cup distance | Light intensity / temp. |
+  |---|---|---|---|---|---|---|
+  | r1 | 8.907-9.002 | 6.474-6.567 | 9.094-9.124 | 6.453-6.483 | 0.110-0.217 | 4513-5500 / 5303-5883 |
+  | r2 | 8.811-9.005 | 6.385-6.574 | 9.007-9.201 | 6.383-6.582 | 0.112-0.323 | 2556-7979 / 3007-6449 |
+
+## Round 3 plan (12/16)
+
+- Target the two gaps: run A = blue cup at the far edge (y 6.52-6.58, seed 5, ~100 saved),
+  run B = warm light 3000-4200 K over the eval area (seed 6, ~60 saved), into `cup_stacking_r3`.
+  Chosen with `COLLECT_RANGE=A|B` in `group/config.env` (default `eval` = round 2 ranges).
+- Pilot first: 2 x 20 unrecorded far-edge episodes (seed 7), fixed vs adaptive phases; the better one
+  collects run A. Then merge r12 + r3, train `dp_r123` (100k steps), roll out with seed 42 / 50.
