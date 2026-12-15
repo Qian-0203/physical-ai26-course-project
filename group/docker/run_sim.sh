@@ -84,6 +84,7 @@ docker run --rm "${tty_flags[@]}" \
     -v /etc/vulkan/icd.d:/etc/vulkan/icd.d:ro \
     -e DISPLAY="${DISPLAY:-}" \
     -e HF_USER="${HF_USER:-}" \
+    -e COLLECT_RANGE="${COLLECT_RANGE:-eval}" \
     -e OMNI_KIT_ACCEPT_EULA=Y \
     -e PRIVACY_CONSENT=Y \
     -e QT_X11_NO_MITSHM=1 \

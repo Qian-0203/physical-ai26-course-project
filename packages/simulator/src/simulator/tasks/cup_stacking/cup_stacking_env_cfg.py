@@ -1,4 +1,5 @@
 import math
+import os
 
 import isaaclab.sim as sim_utils
 import torch
@@ -27,6 +28,16 @@ from simulator.tasks.template.single_arm_franka_cfg import (
 )
 
 KITCHEN_OBJECTS_ROOT = ASSETS_ROOT / "scenes" / "kitchen" / "objects"
+
+# Group 8, round 3: targeted collection, chosen by COLLECT_RANGE in group/config.env.
+#   eval (default): the eval ranges (round 2).
+#   A: blue cup at the far edge (y 6.52-6.58, offset +0.04..+0.10), where dp_r12 got 1/11.
+#   B: warm light only (3000-4200 K), where dp_r12 got 11/15.
+COLLECT_RANGE = os.environ.get("COLLECT_RANGE", "eval")
+if COLLECT_RANGE not in ("eval", "A", "B"):
+    raise ValueError(f"COLLECT_RANGE must be eval, A or B, got {COLLECT_RANGE!r}")
+BLUE_Y_OFFSET = (0.04, 0.1) if COLLECT_RANGE == "A" else (-0.1, 0.1)
+COLOR_TEMPERATURE_RANGE = (3000.0, 4200.0) if COLLECT_RANGE == "B" else (3000.0, 6500.0)
 
 
 @configclass
@@ -163,7 +174,7 @@ class CupStackingEnvCfg(SingleArmFrankaTaskEnvCfg):
                     pose_ranges={
                         "blue_cup": {
                             "x": (-0.1, 0.1),
-                            "y": (-0.1, 0.1),
+                            "y": BLUE_Y_OFFSET,
                             "z": (0.0, 0.0),
                         },
                         "pink_cup": {
@@ -182,7 +193,7 @@ class CupStackingEnvCfg(SingleArmFrankaTaskEnvCfg):
                     intensity_range=(2500.0, 8000.0),
                     color_variation=0.0,
                     textures=[],
-                    color_temperature_range=(3000.0, 6500.0),
+                    color_temperature_range=COLOR_TEMPERATURE_RANGE,
                 ),
                 choose_object_reference_forms(self.reference_weights),
             ],
