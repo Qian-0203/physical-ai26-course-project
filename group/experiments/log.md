@@ -11,6 +11,7 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 | 1 | `Qian0203/cup_stacking_r1` @ `8e0a504` (public) | 125 / 0 / 0 | 3 | No: pose blue 6/16 pink 4/16, light 2/9, color refs 3/10 | Diffusion Policy, 100k steps, batch 8 (`dp_r1`) | local `outputs/train/dp_r1` (not uploaded) | 42 / 50 | **2/50 (4%)** | pose 0/5 in vs 2/45 out; all axes 0/0 in | Collect r2 over the eval ranges |
 | 2 | `Qian0203/cup_stacking_r2` (local, not uploaded) | 244 / 0 / 0 (452 attempts) | 4 | Light 9/9, refs met; pose blue 15/16 (far corner x 8.80-8.85, y 6.53-6.58 empty), pink 16/16 | Diffusion Policy, 100k steps, batch 8 (`dp_r2`, r2 only) | local `outputs/train/dp_r2` (not uploaded) | not rolled out | | | Train on r1 + r2 merged instead |
 | 2b | `Qian0203/cup_stacking_r12` @ `c151349` (public) = r1 + r2 merged | 369 / 0 / 0 | 3, 4 | Not verified as one store; its r2 part is the row above | Diffusion Policy, 100k steps, batch 8 (`dp_r12`) | local `outputs/train/dp_r12` (not uploaded) | 42 / 50 | **35/50 (70%)** | No compare yet. By hand: blue in the empty far-corner cell 0/4; cups < 15 cm apart 2/5 | Upload data + checkpoints; optional: roll out `dp_r2` to separate coverage from dataset size |
+| 3 | `Qian0203/cup_stacking_r3` @ `8a0be84` (public): far edge + warm light; trained on `cup_stacking_r123b` = r12 + r3 (local) | 169 / 0 / 0 (r3); 538 in r123b | 5 (A), 6 + 8 (B) | Not verified | Diffusion Policy, 100k steps, batch 8 (`dp_r123b`) | local `outputs/train/dp_r123b` (not uploaded) | 42 / 50 | **34/50 (68%)** | Same 50 layouts as dp_r12: blue far edge 5/11 (was 1/11), middle 11/11 (8/11), near 18/28 (26/28) | Roll out 60k/80k checkpoints + videos; fine-tune dp_r12 on r123b (`dp_r12ft`) |
 
 ## Data collection notes (before iteration 1)
 
@@ -99,3 +100,28 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
   Chosen with `COLLECT_RANGE=A|B` in `group/config.env` (default `eval` = round 2 ranges).
 - Pilot first: 2 x 20 unrecorded far-edge episodes (seed 7), fixed vs adaptive phases; the better one
   collects run A. Then merge r12 + r3, train `dp_r123` (100k steps), roll out with seed 42 / 50.
+
+## Round 3 results (12/16)
+
+- Pilot, far edge, seed 7, 20 unrecorded episodes each: fixed phases 1/20, adaptive phases 14/20.
+  Run A used adaptive phases (`_ADAPTIVE_PHASES = True` only for that run, then back to False).
+- Run A (far edge, seed 5, adaptive): 144 attempts, 95 saved. Run B (warm light, seed 6): only 12 saved,
+  because `--resume` counts the episodes already in the dataset toward `--num_demos` (112 asked, 95 there).
+  Run B2 (seed 8, `--num_demos 219 --resume`): +62. `cup_stacking_r3` = 169 episodes (95 far edge, 74 warm).
+- The first merge/train (`cup_stacking_r123`, 476 eps, `dp_r123`) was stopped after 22 min and not used.
+- `cup_stacking_r123b` = r12 + r3: 538 episodes, 327 468 frames. `dp_r123b`: 100k steps, final loss 0.003.
+- Rollout (seed 42, 50, same layouts as dp_r12): 34/50 vs 35/50. 7 episodes fail -> succeed, 8 succeed -> fail.
+
+| Blue cup start (y) | dp_r12 | dp_r123b |
+|---|---|---|
+| far edge (>= 6.55) | 1/11 | 5/11 |
+| middle (6.50-6.55) | 8/11 | 11/11 |
+| near (< 6.50) | 26/28 | 18/28 |
+| near, warm light (< 4200 K) | 8/10 | 4/10 |
+
+- Round 3 data fixed part of the targeted gap but the model got worse on near cups. Two guesses:
+  (1) r3 demos use adaptive phases, r1/r2 fixed ones, so the policy mixes two motion styles;
+  (2) more data with the same 100k steps = fewer passes over each demo.
+- Next (queued 12-16 night): roll out the 60k and 80k checkpoints, record videos of the last checkpoint
+  (`group/diag/make_video.py` builds `scripts/rollout_video.py`), and fine-tune dp_r12 on r123b
+  (30k steps, lr 1e-5, `dp_r12ft`).
