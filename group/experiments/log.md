@@ -13,7 +13,7 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 | 2b | `Qian0203/cup_stacking_r12` @ `c151349` (public) = r1 + r2 merged | 369 / 0 / 0 | 3, 4 | Not verified as one store; its r2 part is the row above | Diffusion Policy, 100k steps, batch 8 (`dp_r12`) | local `outputs/train/dp_r12` (not uploaded) | 42 / 50 | **35/50 (70%)** | No compare yet. By hand: blue in the empty far-corner cell 0/4; cups < 15 cm apart 2/5 | Upload data + checkpoints; optional: roll out `dp_r2` to separate coverage from dataset size |
 | 2b (ACT) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | ACT, 100k steps, batch 8, chunk 100 (`act_r12`) | `Bing-lin/act_r12` @ `b557ff1` (public) | 42 / 50 | **25/50 (50%)**; temporal ensembling **29/50 (58%)**; 25-step horizon 21/50 | < 3 training starts within 2 cm of the blue start: 0/16 (TE 1/16); >= 8: 20/25 (TE 22/25) | Train on r123b (`act_r123b`); ACT tuning runs registered in `act_tuning.md` |
 | 3 | `Qian0203/cup_stacking_r3` @ `8a0be84` (public): far edge + warm light; trained on `cup_stacking_r123b` = r12 + r3 (local) | 169 / 0 / 0 (r3); 538 in r123b | 5 (A), 6 + 8 (B) | Not verified | Diffusion Policy, 100k steps, batch 8 (`dp_r123b`) | local `outputs/train/dp_r123b` (not uploaded) | 42 / 50 | **34/50 (68%)** | Same 50 layouts as dp_r12: blue far edge 5/11 (was 1/11), middle 11/11 (8/11), near 18/28 (26/28) | Roll out 60k/80k checkpoints + videos; fine-tune dp_r12 on r123b (`dp_r12ft`) |
-| 3 (ACT) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (merged locally, data identical to HF) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Not verified | ACT, 200k steps (constant lr), batch 8, chunk 100 (`act_r123b`); evaluated at 100k | local `outputs/train/act_r123b` (not uploaded) | 42 / 50 | 100k + temporal ensembling **39/50 (78%)** | far edge 11/11 (act_r12 TE 2/11), far corner 4/4 (0/4), blue x < 8.85 12/16 (5/16), near 19/28 (21/28) | 200k checkpoint next; seeds 43, 44 |
+| 3 (ACT) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (merged locally, data identical to HF) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Not verified | ACT, 200k steps (constant lr), batch 8, chunk 100 (`act_r123b`); evaluated at 100k and 200k | local `outputs/train/act_r123b` (not uploaded) | 42 / 50 | 100k + temporal ensembling 39/50 (78%); **200k + temporal ensembling 46/50 (92%)** | far edge 11/11 (act_r12 TE 2/11), far corner 4/4 (0/4), blue x < 8.85 12/16 (5/16), near 19/28 (21/28). 200k: near 26/28, 7 flips to success and none to failure; 2 of the 4 failures are at blue x 8.80, outside the data | Seeds 43, 44 on 200k; upload 200k to HF |
 
 ## Data collection notes (before iteration 1)
 
@@ -191,3 +191,27 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
 
 - r3 fixed what it targeted, for ACT more than for DP: far edge 2/11 -> 11/11. 14 layouts flip to success,
   4 flip to failure. Near cups did not get worse beyond noise (21 -> 19/28), unlike `dp_r123b` (26 -> 18/28).
+
+### act_r123b at 200k (12/17)
+
+- Final checkpoint of the same run (step 200000, 4.9 epochs over r123b), temporal ensembling, seed 42 / 50:
+  **46/50 (92%)**, `outputs/rollout/20261217-042427.jsonl`. Highest result so far. W&B run `5o2100tx`.
+
+| Blue cup start | act_r12 TE | act_r123b 100k TE | act_r123b 200k TE |
+|---|---|---|---|
+| all | 29/50 | 39/50 | **46/50** |
+| far edge (y >= 6.55) | 2/11 | 11/11 | 11/11 |
+| middle (6.50-6.55) | 6/11 | 9/11 | 9/11 |
+| near (< 6.50) | 21/28 | 19/28 | **26/28** |
+| left edge (x < 8.85) | 5/16 | 12/16 | 14/16 |
+| < 3 r12 starts within 2 cm | 1/16 | 14/16 | 14/16 |
+| >= 8 r12 starts within 2 cm | 22/25 | 19/25 | 24/25 |
+
+- 100k -> 200k: 7 layouts flip to success (episodes 6, 9, 11, 26, 31, 45, 46), none flip to failure.
+  The gain is in near, well-covered layouts, so the near-cup dip at 100k looks like undertraining on the
+  larger dataset (2.4 epochs at 100k vs 3.6 for `act_r12`) rather than a conflict between motion styles.
+- 39 -> 46 is beyond the run-to-run spread (about 4), and a 7-0 split of flips is unlikely by chance
+  (sign test p = 0.016). But 200k was picked after seeing seed 42, so confirm with seeds 43 and 44.
+- The 4 failures (episodes 3, 36, 38, 44) fail in all three ACT runs. Episodes 36 and 38 put the blue cup
+  at x = 8.80, with no r123b training start within 2 cm (lowest training blue x is 8.807): outside the data.
+  Episodes 3 (8.869, 6.387) and 44 (8.852, 6.424) have 10-12 training starts nearby; cause not checked yet.

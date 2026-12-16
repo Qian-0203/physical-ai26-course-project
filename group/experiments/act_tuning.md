@@ -25,12 +25,13 @@
 |---|---|---|---|---|---|---|---|
 | `act_r12` | 基準 | 是 | Victor | RTX 5080 | ✅ | 預設 25/50；TE **29/50** | HF `Bing-lin/act_r12` @ `b557ff1`；W&B `3deem3wa` |
 | `act_r12` 推論 25 步 | `--policy_action_horizon=25`（評測時） | 否 | Victor | RTX 5080 | ✅ | 21/50（不開 TE） | |
-| `act_r123b` | 資料換成 r123b（HF @ `8d7522b`），200k 步 | 是 | Victor | RTX 5080 | 🟡 | 100k：**39/50**；200k 評測中 | 100k 的 jsonl `20261217-015110` |
+| `act_r123b` | 資料換成 r123b（HF @ `8d7522b`），200k 步 | 是 | Victor | RTX 5080 | ✅ | 100k：39/50；200k：**46/50** | jsonl 100k `20261217-015110`、200k `20261217-042427`；W&B `5o2100tx`；還沒上傳 HF |
 | `act_chunk50` | `--policy.chunk_size=50 --policy.n_action_steps=50` | 是 | 待認領 | | ⬜ | | |
 | `act_novae` | `--policy.use_vae=false` | 是 | 待認領 | | ⬜ | | |
 | `act_lr3e-5` | `--policy.optimizer_lr=3e-5` | 是 | 待認領 | | ⬜ | | |
 | `act_aug` | `--dataset.image_transforms.enable=true` | 是 | 待認領 | | ⬜ | | |
 | `act_r12` 其他 seed | 評測時 `--seed=43`、`44`（TE） | 否 | 待認領 | | ⬜ | | |
+| `act_r123b` 200k 其他 seed | 評測時 `--seed=43`、`44`（TE） | 否 | 待認領 | | ⬜ | | 確認 46/50 不是運氣；上傳 HF 前 checkpoint 只在 Victor 的電腦上 |
 
 想試表上沒有的設定，自己加一列再開始。
 
