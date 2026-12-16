@@ -16,9 +16,9 @@
 
 ## 0. 目前狀況（12/17）
 
-- **最好的模型**：Diffusion Policy `dp_r12`（r1 + r2，369 筆）**35/50（70%）**。第三輪 `dp_r123b`（加了 r3 共 538 筆）34–38/50，和 dp_r12 差不多。
+- **最好的模型**：ACT `act_r123b` 200k **46/50（92%）** 和 DP `dp_r12ft` **45/50（90%）**，差距在誤差內。`dp_r12ft` = `dp_r12`（35/50）再用 r123b fine-tune 30k 步（lr 1e-5）；從頭訓練的 `dp_r123b` 只有 34–38/50。
 - **重要發現**：同一個 checkpoint、同一個 seed 跑兩次，50 次裡有 20 次結果不同（34 → 38）。一次 50 回合的成功率大約有 ±4 的誤差，比較模型時要記得。
-- **正在跑**：從 dp_r12 接著 fine-tune（`dp_r12ft`，12/17 早上出結果）；Victor 的 ACT：`act_r12`（r12）29/50，`act_r123b`（r123b）100k 步 39/50、200k 步 **46/50**（都開 temporal ensembling）；Kevin 在做 GR00T。
+- **正在跑 / 下一步**：DP 在 r123b 訓練 200k 步（實驗 A2，ACT 從 100k 到 200k 進步了 7 個）；`dp_r12ft` 用 seed 43、44 確認；Victor 的 ACT：`act_r12`（r12）29/50，`act_r123b`（r123b）100k 步 39/50、200k 步 **46/50**（都開 temporal ensembling）；Kevin 在做 GR00T。
 - **待完成**：見第 2 節「待完成項目」，**沒有負責人的請認領**。想自己訓練模型的看第 3 節「訓練實驗建議」。
 
 ---
@@ -54,7 +54,7 @@
 | 5 | 看失敗影片、分類失敗原因、截圖 | §4 Policy Results | 待認領 | ⬜ | dp_r123b 50 支影片在 gpu01 `outputs/rollout_video/`（16 MB，跟 Qian 拿）；先看兩次都失敗的 ep02、ep03、ep39、ep48 |
 | 6 | LeRobot 資料集視覺化截圖 | §2 | 待認領 | ⬜ | 照 `docs/lerobot_dataset_visualizer.md`，公開資料集可以直接在網頁上看 |
 | 7 | W&B loss curve 截圖（每個模型） | §4 Policy Results | 各模型負責人 | ⬜ | W&B project `group8_cup_stacking` |
-| 8 | 最好的 checkpoint 上傳 HF（報告必附） | §7 | Qian | ⬜ | 等 fine-tune 結果決定上傳哪一個。ACT 目前最好的已上傳：[`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`（200k，temporal ensembling 46/50） |
+| 8 | 最好的 checkpoint 上傳 HF（報告必附） | §7 | Qian | ✅ | DP：[`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) @ `fa33502`（45/50）。ACT 目前最好的已上傳：[`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`（200k，temporal ensembling 46/50） |
 | 9 | 最後的模型多跑幾個 seed（例如 42、43、44）取平均 | §4 | Qian | ⬜ | 因為單次 50 回合誤差約 ±4 |
 | 10 | 報告初稿 §1 任務、§2 資料、§5 討論；投影片 | 全篇 | 待認領 | ⬜ | 大綱與檢查清單在 `report/outline.md`；數字都在 `experiments/log.md` |
 | 11 | 每個人寫自己的部分 + 貢獻比例 | §6 | 全員 | ⬜ | 12/20 前 |
@@ -74,6 +74,7 @@
 | 資料集 r3（169 筆） | [`Qian0203/cup_stacking_r3`](https://huggingface.co/datasets/Qian0203/cup_stacking_r3) @ `8a0be84` | 只有遠端 + 暖光，自己合併時用 |
 | 模型 `dp_r12`（基準，35/50） | [`Qian0203/dp_r12`](https://huggingface.co/Qian0203/dp_r12) @ `4c47d4d` | 比較基準；實驗 A1 直接拿來跑 |
 | 模型 `dp_r123b`（34–38/50） | [`Qian0203/dp_r123b`](https://huggingface.co/Qian0203/dp_r123b) @ `5c37e04` | 第三輪模型 |
+| 模型 `dp_r12ft`（45/50，DP 最好） | [`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) @ `fa33502` | `dp_r12` 用 r123b fine-tune 30k 步；想從好的 DP 繼續改可以從這個開始 |
 
 下載：
 
@@ -155,7 +156,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 | 12/14 | 第一輪訓練 + rollout（`dp_r1`） | Policy A / Evaluation | ✅ | **2/50（4%）** |
 | 12/15 | 第二輪：補到評測範圍 `cup_stacking_r2`，合併訓練 `dp_r12` | Pipeline / Policy A | ✅ | 244 筆；合併 369 筆；**35/50（70%）** |
 | 12/16 | 第三輪：補藍杯遠端 + 暖光 `cup_stacking_r3`，合併訓練 `dp_r123b` | Pipeline / Policy A | ✅ | 169 筆，HF @ `8a0be84`；合併 538 筆；**34/50、重跑 38/50** |
-| 12/17 | 找原因：checkpoint 比較、失敗影片、fine-tune `dp_r12ft` | Policy A / Evaluation | 🟡 | 60k 17/50、80k 30/50；fine-tune 早上出結果 |
+| 12/17 | 找原因：checkpoint 比較、失敗影片、fine-tune `dp_r12ft` | Policy A / Evaluation | ✅ | 60k 17/50、80k 30/50；`dp_r12ft` **45/50** |
 | 12/17–19 | ACT、GR00T 訓練與評測 | Victor / Kevin | 🟡 | `act_r12` 25/50，temporal ensembling 29/50；`act_r123b` 100k 39/50，200k **46/50** |
 | 12/19 | 所有結果寫進 `experiments/log.md` | 全員 | ⬜ | |
 | 12/20 | 報告、投影片完成，全員彩排 | 全員 | ⬜ | |
@@ -169,7 +170,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 | 資料集 | `cup_stacking_r1` 125 筆（HF @ `8e0a504`）、[`cup_stacking_r12`](https://huggingface.co/datasets/Qian0203/cup_stacking_r12) 369 筆（HF @ `c151349`）、[`cup_stacking_r3`](https://huggingface.co/datasets/Qian0203/cup_stacking_r3) 169 筆（HF @ `8a0be84`）、[`cup_stacking_r123b`](https://huggingface.co/datasets/Qian0203/cup_stacking_r123b) = r12 + r3 538 筆（HF @ `8d7522b`），都公開 |
 | 收資料成功率 | r1 125/160（78%）；r2 244/452（54%）；r3 遠端 95/144（自適應階段）、暖光 74/129 |
 | 資料覆蓋率（verify） | r1 三軸都未達標；r2 燈光 9/9、顏色描述達標、位置 blue 15/16、pink 16/16；r3 未跑 |
-| 策略成功率（rollout seed 42，50 次） | `dp_r1` 2/50 → `dp_r12` **35/50** → `dp_r123b` 34/50（重跑 38/50）；ACT `act_r12`（同一份 r12）25/50，temporal ensembling 29/50；ACT `act_r123b`（同一份 r123b）100k + temporal ensembling 39/50，200k **46/50** |
+| 策略成功率（rollout seed 42，50 次） | `dp_r1` 2/50 → `dp_r12` **35/50** → `dp_r123b` 34/50（重跑 38/50）→ `dp_r12ft`（fine-tune）**45/50**；ACT `act_r12`（同一份 r12）25/50，temporal ensembling 29/50；ACT `act_r123b`（同一份 r123b）100k + temporal ensembling 39/50，200k **46/50** |
 
 ---
 
@@ -182,6 +183,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 | 12/17 | Victor | 評測 `act_r123b` 200k（temporal ensembling） | **46/50（92%）**，目前最高；比 100k 多 7 個成功、沒有變失敗的，近處 19/28 → 26/28；剩下 4 個失敗中有 2 個藍杯在 x 8.80（訓練資料外）；HF [`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`；細節見 `experiments/log.md` |
 | 12/17 | Victor | 用 r123b 訓練 `act_r123b`（200k 步，RTX 5080），先評測 100k | 100k + temporal ensembling **39/50（78%）**；遠端 11/11（act_r12 是 2/11）、角落 4/4；細節見 `experiments/log.md` |
 | 12/16 | Victor | ACT `act_r12`（r12，100k）+ 三種推論設定的 rollout；開 ACT 實驗登記表 | 預設 25/50，temporal ensembling **29/50**（DP 35/50）；失敗多在示範少的位置（藍杯左邊緣、遠端）。HF [`Bing-lin/act_r12`](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1`；細節見 `experiments/log.md`；ACT 實驗先到 `experiments/act_tuning.md` 登記 |
+| 12/17 | Qian | `dp_r12ft`：`dp_r12` 用 r123b fine-tune 30k 步（lr 1e-5）並 rollout | **45/50（90%）**：遠端 1/11 → 9/11、中間 8/11 → 11/11、近端 26/28 → 25/28；和 dp_r12 比 11 個失敗變成功、1 個反過來。HF [`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) @ `fa33502` |
 | 12/17 | Qian | dp_r123b checkpoint 比較 + 失敗影片；開始 fine-tune `dp_r12ft` | 60k 17/50、80k 30/50、last 重跑 38/50（第一次 34/50，同 seed 有 20 回合結果不同） |
 | 12/16 | Qian | 第三輪：收 `cup_stacking_r3`（遠端 95 + 暖光 74），合併 538 筆訓練 `dp_r123b` | **34/50**；遠端 1/11 → 5/11，近端 26/28 → 18/28；[HF](https://huggingface.co/datasets/Qian0203/cup_stacking_r3) @ `8a0be84`；細節見 `experiments/log.md` |
 | 12/16 | Qian | 上傳 `cup_stacking_r12`（公開）；規劃第三輪：補藍杯遠邊 + 暖光 | [HF](https://huggingface.co/datasets/Qian0203/cup_stacking_r12) @ `c151349`；計畫見 `experiments/log.md` |
