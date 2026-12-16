@@ -11,6 +11,7 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 | 1 | `Qian0203/cup_stacking_r1` @ `8e0a504` (public) | 125 / 0 / 0 | 3 | No: pose blue 6/16 pink 4/16, light 2/9, color refs 3/10 | Diffusion Policy, 100k steps, batch 8 (`dp_r1`) | local `outputs/train/dp_r1` (not uploaded) | 42 / 50 | **2/50 (4%)** | pose 0/5 in vs 2/45 out; all axes 0/0 in | Collect r2 over the eval ranges |
 | 2 | `Qian0203/cup_stacking_r2` (local, not uploaded) | 244 / 0 / 0 (452 attempts) | 4 | Light 9/9, refs met; pose blue 15/16 (far corner x 8.80-8.85, y 6.53-6.58 empty), pink 16/16 | Diffusion Policy, 100k steps, batch 8 (`dp_r2`, r2 only) | local `outputs/train/dp_r2` (not uploaded) | not rolled out | | | Train on r1 + r2 merged instead |
 | 2b | `Qian0203/cup_stacking_r12` @ `c151349` (public) = r1 + r2 merged | 369 / 0 / 0 | 3, 4 | Not verified as one store; its r2 part is the row above | Diffusion Policy, 100k steps, batch 8 (`dp_r12`) | local `outputs/train/dp_r12` (not uploaded) | 42 / 50 | **35/50 (70%)** | No compare yet. By hand: blue in the empty far-corner cell 0/4; cups < 15 cm apart 2/5 | Upload data + checkpoints; optional: roll out `dp_r2` to separate coverage from dataset size |
+| 2b (ACT) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | ACT, 100k steps, batch 8, chunk 100 (`act_r12`) | `Bing-lin/act_r12` @ `b557ff1` (public) | 42 / 50 | **25/50 (50%)**; temporal ensembling **29/50 (58%)**; 25-step horizon 21/50 | < 3 training starts within 2 cm of the blue start: 0/16 (TE 1/16); >= 8: 20/25 (TE 22/25) | Train on r123b (`act_r123b`); ACT tuning runs registered in `act_tuning.md` |
 | 3 | `Qian0203/cup_stacking_r3` @ `8a0be84` (public): far edge + warm light; trained on `cup_stacking_r123b` = r12 + r3 (local) | 169 / 0 / 0 (r3); 538 in r123b | 5 (A), 6 + 8 (B) | Not verified | Diffusion Policy, 100k steps, batch 8 (`dp_r123b`) | local `outputs/train/dp_r123b` (not uploaded) | 42 / 50 | **34/50 (68%)** | Same 50 layouts as dp_r12: blue far edge 5/11 (was 1/11), middle 11/11 (8/11), near 18/28 (26/28) | Roll out 60k/80k checkpoints + videos; fine-tune dp_r12 on r123b (`dp_r12ft`) |
 
 ## Data collection notes (before iteration 1)
@@ -125,3 +126,49 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
 - Next (queued 12-16 night): roll out the 60k and 80k checkpoints, record videos of the last checkpoint
   (`group/diag/make_video.py` builds `scripts/rollout_video.py`), and fine-tune dp_r12 on r123b
   (30k steps, lr 1e-5, `dp_r12ft`).
+
+## ACT results (12/16, Policy B)
+
+- `act_r12`: ACT on `cup_stacking_r12` @ `c151349`, 100k steps, batch 8, `chunk_size=100`,
+  `n_action_steps=100`, other settings LeRobot defaults (lr 1e-5 constant, ImageNet ResNet-18, VAE,
+  seed 1000). Local RTX 5080 (host install), 2 h 21 min, final loss 0.032, W&B run `3deem3wa`.
+  Uploaded as [`Bing-lin/act_r12`](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1` (step 100000).
+- Rollouts (seed 42, 50, `--num_envs 4`, same 50 layouts as `dp_r12`), files on the RTX 5080 machine:
+  default `outputs/rollout/20261216-212227.jsonl` **25/50**; `--policy_action_horizon=25`
+  `20261216-214230.jsonl` 21/50; temporal ensembling (`temporal_ensemble_coeff=0.01`, `n_action_steps=1`,
+  same weights, made with `group/diag/enable_te.py`) `20261216-222934.jsonl` **29/50**.
+
+| Blue cup start | dp_r12 | act_r12 default | act_r12 25-step | act_r12 TE |
+|---|---|---|---|---|
+| far edge (y >= 6.55) | 1/11 | 2/11 | 1/11 | 2/11 |
+| middle (6.50-6.55) | 8/11 | 4/11 | 6/11 | 6/11 |
+| near (< 6.50) | 26/28 | 19/28 | 14/28 | 21/28 |
+| not far edge, light >= 4200 K | 23/24 | 14/24 | 11/24 | 17/24 |
+| empty far-corner cell | 0/4 | 0/4 | 0/4 | 0/4 |
+
+| Training starts (r12) within 2 cm of the blue start | act_r12 default | 25-step | TE |
+|---|---|---|---|
+| < 3 | 0/16 | 0/16 | 1/16 |
+| 3-7 | 5/9 | 4/9 | 6/9 |
+| >= 8 | 20/25 | 17/25 | 22/25 |
+
+- ACT's failures are mostly coverage, like DP's, but ACT is more sensitive to it, and its sparse region
+  also includes the left edge (blue x 8.80-8.85: 2/16 default, 5/16 TE; x >= 8.90: 13/16, 14/16).
+  r2 sampled x uniformly but saved only 22 demos at x 8.80-8.85 (vs 75 / 77 / 70 in the other
+  quarters): the state machine fails there too.
+- Two failure modes seen in the GUI: (1) episode 1, blue x 8.802 (training min 8.811): the gripper
+  closes next to the cup; (2) episode 6, data-dense layout: the gripper knocks the cup away and never
+  recovers (no recovery demos in the data).
+- Caveat: the same checkpoint and seed differ in 20 of 50 episodes between runs (Qian, `dp_r123b` 34 vs 38),
+  so 25 / 21 / 29 are within run-to-run noise and the per-episode comparisons below are suggestive only.
+  The coverage result holds in all three runs (< 3 nearby starts: 1 success in 48 episodes).
+- 25-step horizon did not help (fewer successes near the robot), so the near failures are not about
+  replanning less often. Temporal ensembling recovered 3 of the 5 data-dense layouts that failed under
+  both other settings (episodes 9, 18, 46) and lost none of the 17 that succeeded under both.
+  Of the 17 layouts that fail under all three settings, 15 have < 3 training starts nearby.
+- r12 + r3: 12 of those 16 sparse layouts get >= 3 training starts; the 4 left are at blue x 8.80-8.82.
+  r3 far-edge demos last 11.2 s on average vs 9.9 s for r1, r2 and r3 warm (adaptive phases move
+  differently), which supports guess (1) for `dp_r123b`.
+- Next: `act_r123b` (r12 + r3 merged locally, 538 episodes, 327,468 frames; 200k steps). ACT's lr is
+  constant, so its 100k checkpoint stands in for a 100k run: 100k vs `act_r12` = effect of r3,
+  200k vs 100k = effect of training longer. Both evaluated with temporal ensembling.
