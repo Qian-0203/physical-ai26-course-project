@@ -19,7 +19,7 @@
 - **最好的模型**：Diffusion Policy `dp_r12`（r1 + r2，369 筆）**35/50（70%）**。第三輪 `dp_r123b`（加了 r3 共 538 筆）34–38/50，和 dp_r12 差不多。
 - **重要發現**：同一個 checkpoint、同一個 seed 跑兩次，50 次裡有 20 次結果不同（34 → 38）。一次 50 回合的成功率大約有 ±4 的誤差，比較模型時要記得。
 - **正在跑**：從 dp_r12 接著 fine-tune（`dp_r12ft`，12/17 早上出結果）；Victor 在做 ACT、Kevin 在做 GR00T。
-- **待完成**：見第 2 節「待完成項目」，**沒有負責人的請認領**。
+- **待完成**：見第 2 節「待完成項目」，**沒有負責人的請認領**。想自己訓練模型的看第 3 節「訓練實驗建議」。
 
 ---
 
@@ -61,7 +61,91 @@
 
 ---
 
-## 3. 時程
+## 3. 訓練實驗建議
+
+> 每個實驗**只改一個東西**，才知道差異是哪裡來的。想做哪個，就在「負責」寫你的名字，並在進度日誌留一筆。
+
+### 3.1 需要的材料（都已公開在 Hugging Face）
+
+| 材料 | 位置 | 用途 |
+|---|---|---|
+| 資料集 r12（369 筆） | [`Qian0203/cup_stacking_r12`](https://huggingface.co/datasets/Qian0203/cup_stacking_r12) @ `c151349` | 主要訓練資料，和 `dp_r12` 直接比較 |
+| 資料集 r123b（538 筆 = r12 + r3） | [`Qian0203/cup_stacking_r123b`](https://huggingface.co/datasets/Qian0203/cup_stacking_r123b) @ `8d7522b` | 多了藍杯遠端和暖光的資料 |
+| 資料集 r3（169 筆） | [`Qian0203/cup_stacking_r3`](https://huggingface.co/datasets/Qian0203/cup_stacking_r3) @ `8a0be84` | 只有遠端 + 暖光，自己合併時用 |
+| 模型 `dp_r12`（基準，35/50） | [`Qian0203/dp_r12`](https://huggingface.co/Qian0203/dp_r12) @ `4c47d4d` | 比較基準；實驗 A1 直接拿來跑 |
+| 模型 `dp_r123b`（34–38/50） | [`Qian0203/dp_r123b`](https://huggingface.co/Qian0203/dp_r123b) @ `5c37e04` | 第三輪模型 |
+
+下載：
+
+```bash
+hf download Qian0203/cup_stacking_r12 --repo-type dataset --local-dir datasets/Qian0203/cup_stacking_r12
+hf download Qian0203/dp_r12 --repo-type model --local-dir checkpoints/dp_r12
+```
+
+### 3.2 怎麼開始
+
+**訓練**（在 general 環境；以 r12 為例，`<job>` 用能看出改了什麼的名字，例如 `dp_r12_aug`）：
+
+```bash
+lerobot-train \
+  --dataset.repo_id=Qian0203/cup_stacking_r12 --dataset.root=datasets/Qian0203/cup_stacking_r12 \
+  --policy.type=diffusion --policy.device=cuda \
+  --policy.repo_id=<你的HF帳號>/<job> --policy.push_to_hub=false \
+  --batch_size=8 --steps=100000 \
+  --output_dir=outputs/train/<job> --job_name=<job> \
+  --wandb.enable=true --wandb.project=group8_cup_stacking \
+  <下面表格裡要改的 flag>
+```
+
+**評測**（在 simulator 環境；一定要用這組設定，才能和其他模型比）：
+
+```bash
+python scripts/rollout.py --task=eval/cup_stacking_eval.py \
+  --policy_type=lerobot-diffusion \
+  --policy_checkpoint_path=outputs/train/<job>/checkpoints/last/pretrained_model \
+  --device=cuda --enable_cameras --headless --seed=42 --eval_rounds=50 --num_envs 4
+```
+
+在 gpu01 上可以直接用 `group/pipeline/03_train.sh <job> <flags>` 和 `group/pipeline/04_rollout.sh <job> last`。gpu01 晚上幾乎都在跑，要用請先找 Qian 排時段。
+
+### 3.3 A. 從目前的 DP 改
+
+目前 `dp_r12` 的設定：ResNet18 **從頭訓練**（沒有預訓練權重）、**原尺寸影像** 480×640（沒有 crop / resize）、**沒有影像增強**、`horizon=16`、`n_action_steps=8`、100k steps。
+
+| # | 改什麼 | 為什麼 | 怎麼改 | 成本 | 負責 |
+|---|---|---|---|---|---|
+| A1 | **只在評測時改 `n_action_steps`**（4 / 8 / 16） | 不用重訓；每次推論後執行幾步，越少反應越快 | 評測加 `--policy_action_horizon=4`，checkpoint 用 `dp_r12` | 每個值一次 rollout（約 50 分鐘） | |
+| A2 | **訓練更久**（r123b，200k steps） | dp_r123b 60k 17/50 → 80k 30/50 → 100k 34–38/50，還在上升 | 資料集換 r123b，`--steps=200000` | 約 17 小時 | |
+| A3 | **影像增強**（亮度、對比、色調…） | 暖光是已知弱點，增強讓模型不受顏色變化影響 | `--dataset.image_transforms.enable=true` | 一次 100k 訓練 | |
+| A4 | **ImageNet 預訓練的 backbone** | 現在的視覺部分只靠 369 筆示範從頭學 | `--policy.pretrained_backbone_weights=ResNet18_Weights.IMAGENET1K_V1 --policy.use_group_norm=false`（預訓練權重要配 BatchNorm） | 一次 100k 訓練 | |
+| A5 | **縮小影像**（240×320） | 訓練更快，截止前能多跑幾個實驗；準確率可能略降 | `--policy.resize_shape="[240,320]"` | 比較快 | |
+| A6 | **拿掉自適應階段的示範**（r12 + 暖光資料） | 測試「兩種動作風格混在一起」害近端變差的猜測 | 要重新合併資料集，找 Qian | 一次 100k 訓練 | |
+
+**建議起點**：A1 不用訓練、最便宜；A3、A4 最有機會提高分數，適合想負責一整個實驗的人。
+
+### 3.4 B. 換模型
+
+| 模型 | 建議 | 說明 | 負責 |
+|---|---|---|---|
+| ACT | 進行中 | 16 GB GPU 可以跑，訓練快；`--policy.type=act`，評測用 `--policy_type=lerobot-act` | Victor |
+| GR00T | 進行中 | 低於 24 GB 要加 `--policy.tune_diffusion_model=false`；評測用 `--policy_type=lerobot-groot` | Kevin |
+| SmolVLA | 有第三個人想做可以 | 可以跑，從預訓練的 `lerobot/smolvla_base` 開始；我們沒跑過，時間和設定未知，預留一天 | |
+| pi0 / pi05 | 不建議 | 要另外的環境和 gated model | |
+| xvla | 不建議 | 相機名稱和動作格式跟我們的評測介面不同，要額外轉換 | |
+| vqbet / tdmpc | 不行 | rollout 不支援（課程 PDF §5.7） | |
+
+各模型的完整指令見 [`../docs/lerobot_training.md`](../docs/lerobot_training.md) §4。
+
+### 3.5 做完要留下什麼
+
+1. 成功率（seed 42、50 次），有希望的模型再用 seed 43、44 各跑一次（單次 50 回合誤差約 ±4）。
+2. W&B loss curve（project `group8_cup_stacking`）。
+3. checkpoint 上傳 HF，把 commit hash 和成功率寫進 [`experiments/log.md`](experiments/log.md)。
+4. **12/19 晚上前**完成。
+
+---
+
+## 4. 時程
 
 | 日期 | 項目 | 負責 | 狀態 | 備註 |
 |---|---|---|---|---|
@@ -82,14 +166,14 @@
 
 | 項目 | 數值 |
 |---|---|
-| 資料集 | `cup_stacking_r1` 125 筆（HF @ `8e0a504`）、[`cup_stacking_r12`](https://huggingface.co/datasets/Qian0203/cup_stacking_r12) 369 筆（HF @ `c151349`）、[`cup_stacking_r3`](https://huggingface.co/datasets/Qian0203/cup_stacking_r3) 169 筆（HF @ `8a0be84`），都公開；`cup_stacking_r123b` = r12 + r3（538 筆，未上傳） |
+| 資料集 | `cup_stacking_r1` 125 筆（HF @ `8e0a504`）、[`cup_stacking_r12`](https://huggingface.co/datasets/Qian0203/cup_stacking_r12) 369 筆（HF @ `c151349`）、[`cup_stacking_r3`](https://huggingface.co/datasets/Qian0203/cup_stacking_r3) 169 筆（HF @ `8a0be84`）、[`cup_stacking_r123b`](https://huggingface.co/datasets/Qian0203/cup_stacking_r123b) = r12 + r3 538 筆（HF @ `8d7522b`），都公開 |
 | 收資料成功率 | r1 125/160（78%）；r2 244/452（54%）；r3 遠端 95/144（自適應階段）、暖光 74/129 |
 | 資料覆蓋率（verify） | r1 三軸都未達標；r2 燈光 9/9、顏色描述達標、位置 blue 15/16、pink 16/16；r3 未跑 |
 | 策略成功率（rollout seed 42，50 次） | `dp_r1` 2/50 → `dp_r12` **35/50** → `dp_r123b` 34/50（重跑 38/50） |
 
 ---
 
-## 4. 進度日誌
+## 5. 進度日誌
 
 > 做完一件事就加一列，**最新的放最上面**。一句話就好，細節放連結。
 
@@ -109,7 +193,7 @@
 
 ---
 
-## 5. 檔案在哪
+## 6. 檔案在哪
 
 | 要找什麼 | 位置 |
 |---|---|
@@ -120,7 +204,7 @@
 | 資料品質規格 | [`../my_specs/`](../my_specs/) |
 | 課程官方教學 | [`../docs/getting_started.md`](../docs/getting_started.md) |
 
-## 6. 共同規則
+## 7. 共同規則
 
 - **改之前先 `git pull`，改完馬上 push**，減少衝突；衝突時保留雙方內容。
 - 我們的東西只放 `group/` 和 `my_specs/`，不要改課程原本的檔案（方便之後合併課程更新）。
