@@ -47,14 +47,14 @@
 
 | # | 要做的事 | 報告章節 | 負責 | 狀態 | 怎麼做 / 需要什麼 |
 |---|---|---|---|---|---|
-| 1 | ACT 結果：訓練 + rollout（seed 42、50 次）+ loss curve | §3 §4 | Victor | 🟡 | 評測一定要用 `eval/cup_stacking_eval.py`、seed 42、50 次，才能和 DP 比；資料集用公開的 `cup_stacking_r12`；成功率和 HF hash 寫進 `experiments/log.md`。**`act_r12` 完成**：25/50，temporal ensembling 29/50，HF [`Bing-lin/act_r12`](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1`，已寫進 log.md；**`act_r123b` 200k 46/50**（100k 39/50；r123b @ `8d7522b`），還沒上傳 HF；loss curve 截圖還沒做 |
+| 1 | ACT 結果：訓練 + rollout（seed 42、50 次）+ loss curve | §3 §4 | Victor | 🟡 | 評測一定要用 `eval/cup_stacking_eval.py`、seed 42、50 次，才能和 DP 比；資料集用公開的 `cup_stacking_r12`；成功率和 HF hash 寫進 `experiments/log.md`。**`act_r12` 完成**：25/50，temporal ensembling 29/50，HF [`Bing-lin/act_r12`](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1`，已寫進 log.md；**`act_r123b` 200k 46/50**（100k 39/50；r123b @ `8d7522b`），HF [`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`；loss curve 截圖還沒做 |
 | 2 | GR00T 結果：同上 | §3 §4 | Kevin | 🟡 | 同上；16–24 GB GPU 要加 `--policy.tune_diffusion_model=false`（見 `docs/lerobot_training.md` §4） |
 | 3 | 對 r12、r3 跑 verify，產生覆蓋率圖 | §4 Data Quality | 待認領 | ⬜ | 照 `docs/data_verification.md`；資料集從 HF 下載（r1、r12、r3 都公開）；圖在 `stores/<name>/figures/` |
 | 4 | compare：資料覆蓋範圍內 vs 外的成功率 | §4 Data Quality | 待認領 | ⬜ | 需要 rollout 的 `.jsonl`（在 gpu01 的 `outputs/rollout/`，跟 Qian 拿）；指令見 `docs/rollout.md` §5.8 |
 | 5 | 看失敗影片、分類失敗原因、截圖 | §4 Policy Results | 待認領 | ⬜ | dp_r123b 50 支影片在 gpu01 `outputs/rollout_video/`（16 MB，跟 Qian 拿）；先看兩次都失敗的 ep02、ep03、ep39、ep48 |
 | 6 | LeRobot 資料集視覺化截圖 | §2 | 待認領 | ⬜ | 照 `docs/lerobot_dataset_visualizer.md`，公開資料集可以直接在網頁上看 |
 | 7 | W&B loss curve 截圖（每個模型） | §4 Policy Results | 各模型負責人 | ⬜ | W&B project `group8_cup_stacking` |
-| 8 | 最好的 checkpoint 上傳 HF（報告必附） | §7 | Qian | ⬜ | 等 fine-tune 結果決定上傳哪一個 |
+| 8 | 最好的 checkpoint 上傳 HF（報告必附） | §7 | Qian | ⬜ | 等 fine-tune 結果決定上傳哪一個。ACT 目前最好的已上傳：[`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`（200k，temporal ensembling 46/50） |
 | 9 | 最後的模型多跑幾個 seed（例如 42、43、44）取平均 | §4 | Qian | ⬜ | 因為單次 50 回合誤差約 ±4 |
 | 10 | 報告初稿 §1 任務、§2 資料、§5 討論；投影片 | 全篇 | 待認領 | ⬜ | 大綱與檢查清單在 `report/outline.md`；數字都在 `experiments/log.md` |
 | 11 | 每個人寫自己的部分 + 貢獻比例 | §6 | 全員 | ⬜ | 12/20 前 |
@@ -179,7 +179,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 
 | 日期 | 誰 | 做了什麼 | 結果 / 連結 |
 |---|---|---|---|
-| 12/17 | Victor | 評測 `act_r123b` 200k（temporal ensembling） | **46/50（92%）**，目前最高；比 100k 多 7 個成功、沒有變失敗的，近處 19/28 → 26/28；剩下 4 個失敗中有 2 個藍杯在 x 8.80（訓練資料外）；細節見 `experiments/log.md` |
+| 12/17 | Victor | 評測 `act_r123b` 200k（temporal ensembling） | **46/50（92%）**，目前最高；比 100k 多 7 個成功、沒有變失敗的，近處 19/28 → 26/28；剩下 4 個失敗中有 2 個藍杯在 x 8.80（訓練資料外）；HF [`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`；細節見 `experiments/log.md` |
 | 12/17 | Victor | 用 r123b 訓練 `act_r123b`（200k 步，RTX 5080），先評測 100k | 100k + temporal ensembling **39/50（78%）**；遠端 11/11（act_r12 是 2/11）、角落 4/4；細節見 `experiments/log.md` |
 | 12/16 | Victor | ACT `act_r12`（r12，100k）+ 三種推論設定的 rollout；開 ACT 實驗登記表 | 預設 25/50，temporal ensembling **29/50**（DP 35/50）；失敗多在示範少的位置（藍杯左邊緣、遠端）。HF [`Bing-lin/act_r12`](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1`；細節見 `experiments/log.md`；ACT 實驗先到 `experiments/act_tuning.md` 登記 |
 | 12/17 | Qian | dp_r123b checkpoint 比較 + 失敗影片；開始 fine-tune `dp_r12ft` | 60k 17/50、80k 30/50、last 重跑 38/50（第一次 34/50，同 seed 有 20 回合結果不同） |
