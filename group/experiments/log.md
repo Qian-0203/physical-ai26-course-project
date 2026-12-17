@@ -15,6 +15,9 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 | 3 | `Qian0203/cup_stacking_r3` @ `8a0be84` (public): far edge + warm light; trained on `cup_stacking_r123b` = r12 + r3 (local) | 169 / 0 / 0 (r3); 538 in r123b | 5 (A), 6 + 8 (B) | Not verified | Diffusion Policy, 100k steps, batch 8 (`dp_r123b`) | local `outputs/train/dp_r123b` (not uploaded) | 42 / 50 | **34/50 (68%)** | Same 50 layouts as dp_r12: blue far edge 5/11 (was 1/11), middle 11/11 (8/11), near 18/28 (26/28) | Roll out 60k/80k checkpoints + videos; fine-tune dp_r12 on r123b (`dp_r12ft`) |
 | 3 (DP fine-tune) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Not verified | Diffusion Policy, start from `dp_r12` (100k), +30k steps, lr 1e-5, batch 8 (`dp_r12ft`) | `Qian0203/dp_r12ft` @ `fa33502` (public) | 42 / 50 | **45/50 (90%)** | far edge 9/11 (dp_r12 1/11), middle 11/11 (8/11), near 25/28 (26/28) | Seeds 43, 44; DP 200k on r123b (A2) |
 | 3 (ACT) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (merged locally, data identical to HF) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Not verified | ACT, 200k steps (constant lr), batch 8, chunk 100 (`act_r123b`); evaluated at 100k and 200k | `Bing-lin/act_r123b` @ `29f6f1f` (public, step 200k) | 42 / 50 | 100k + temporal ensembling 39/50 (78%); **200k + temporal ensembling 46/50 (92%)** | far edge 11/11 (act_r12 TE 2/11), far corner 4/4 (0/4), blue x < 8.85 12/16 (5/16), near 19/28 (21/28). 200k: near 26/28, 7 flips to success and none to failure; 2 of the 4 failures are at blue x 8.80, outside the data | Seeds 43, 44 on 200k |
+| 2b (GR00T) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | GR00T N1.5 (`nvidia/GR00T-N1.5-3B`, lerobot 0.4.4), 12k steps, batch 32, seed 42; projector + action head trained, LLM + vision frozen; bf16, chunk 50 (`groot_r12`) | `kkyucheng/groot_r12` @ `0769cdf` (public) | 42 / 50 | pending | | Roll out on gpu01 (`--policy_type lerobot-groot`); compare with `dp_r12` / `act_r12` |
+| 3 (GR00T) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Not verified | GR00T N1.5, same settings as `groot_r12` (`groot_r123b`) | training since 12/17 11:03 (DGX Spark, ETA ~21:00) → `kkyucheng/groot_r123b` | 42 / 50 | pending | | |
+| 2b (GR00T frozen) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | GR00T N1.5, as `groot_r12` but action head frozen (`--policy.tune_diffusion_model=false`, projector only) (`groot_r12_frozen`) | queued after `groot_r123b` (ETA 12/18 morning) → `kkyucheng/groot_r12_frozen` | 42 / 50 | pending | | |
 
 ## Data collection notes (before iteration 1)
 
@@ -236,3 +239,20 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
   to undertraining on r123b, not a conflict between the two motion styles.
 - Failures: episodes 20, 26, 32, 39, 49. Episode 39 also failed in both dp_r123b runs.
 - Next: seeds 43 and 44 on dp_r12ft; DP 200k from scratch on r123b (README A2).
+
+## GR00T results (12/17, Policy C)
+
+- Trained by Kevin on a DGX Spark (GB10, 121 GB unified memory, aarch64) with lerobot 0.4.4, torch 2.10 (CUDA 13),
+  flash-attn 2.8.3 built from source. `lerobot-train --policy.type=groot`, default `tune_*` flags
+  (`tune_projector` and `tune_diffusion_model` true, `tune_llm` and `tune_visual` false; 1.07B of 2.4B parameters
+  trained), bf16, `chunk_size` = `n_action_steps` = 50, image size 224, `embodiment_tag` new_embodiment.
+- `groot_r12`: `Qian0203/cup_stacking_r12` @ `c151349`, 12,000 steps, batch 32 (about 1.75 epochs), seed 42,
+  lr 1e-4 (cosine), 12/17 00:51-10:49 (about 3.0 s/step). Loss 0.47 (step 50) -> 0.022 (1k) -> 0.010 (6k)
+  -> 0.004 (12k). W&B run [`zyqh0hw9`](https://wandb.ai/k22062515-national-tsing-hua-university/lerobot/runs/zyqh0hw9).
+  Checkpoints every 3k steps (local on the Spark); the 12k checkpoint is uploaded as
+  [`kkyucheng/groot_r12`](https://huggingface.co/kkyucheng/groot_r12) @ `0769cdf` (public).
+- Rollout: pending. Download with `hf download kkyucheng/groot_r12 --repo-type model --local-dir checkpoints/groot_r12`
+  and run `scripts/rollout.py` with `--policy_type lerobot-groot`, seed 42, 50 episodes.
+- Next on the same machine: `groot_r123b` (same settings on `Qian0203/cup_stacking_r123b` @ `8d7522b`; started 12/17 11:03,
+  W&B [`tn2k6uh6`](https://wandb.ai/k22062515-national-tsing-hua-university/lerobot/runs/tn2k6uh6)) and
+  `groot_r12_frozen` (r12, `--policy.tune_diffusion_model=false`); both upload to `kkyucheng/<name>` when done.
