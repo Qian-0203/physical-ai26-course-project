@@ -14,6 +14,7 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 | 2b (ACT) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | ACT, 100k steps, batch 8, chunk 100 (`act_r12`) | `Bing-lin/act_r12` @ `b557ff1` (public) | 42 / 50 | **25/50 (50%)**; temporal ensembling **29/50 (58%)**; 25-step horizon 21/50 | < 3 training starts within 2 cm of the blue start: 0/16 (TE 1/16); >= 8: 20/25 (TE 22/25) | Train on r123b (`act_r123b`); ACT tuning runs registered in `act_tuning.md` |
 | 3 | `Qian0203/cup_stacking_r3` @ `8a0be84` (public): far edge + warm light; trained on `cup_stacking_r123b` = r12 + r3 (local) | 169 / 0 / 0 (r3); 538 in r123b | 5 (A), 6 + 8 (B) | Yes: r3 and r123b both pose 16/16 + 16/16, light 9/9, refs met | Diffusion Policy, 100k steps, batch 8 (`dp_r123b`) | local `outputs/train/dp_r123b` (not uploaded) | 42 / 50 | **34/50 (68%)** | Compare: 50/50 runs in dist (34/50, rerun 38/50), none out. Same 50 layouts as dp_r12: blue far edge 5/11 (was 1/11), middle 11/11 (8/11), near 18/28 (26/28) | Roll out 60k/80k checkpoints + videos; fine-tune dp_r12 on r123b (`dp_r12ft`) |
 | 3 (DP fine-tune) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | Diffusion Policy, start from `dp_r12` (100k), +30k steps, lr 1e-5, batch 8 (`dp_r12ft`) | `Qian0203/dp_r12ft` @ `fa33502` (public) | 42 / 50 | **45/50 (90%)**; seeds 43, 44: 39/50, 42/50 (mean 84%) | Compare: all runs in dist for seeds 42, 43, 44, none out; far edge 9/11 (dp_r12 1/11), middle 11/11 (8/11), near 25/28 (26/28) | DP 200k on r123b (A2) |
+| 3 (DP 200k) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Not verified | Diffusion Policy, 200k steps from scratch, batch 8, lr 1e-4 (`dp_r123b_200k`; stopped at 42k, resumed from the 40k checkpoint) | `Qian0203/dp_r123b_200k` @ `848d3d7` (public) | 42 / 50 | **42/50 (84%)** | far edge 8/11, middle 11/11, near 23/28 (100k: 5/11, 11/11, 18/28) | Seeds 43, 44 |
 | 3 (ACT) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (merged locally, data identical to HF) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | ACT, 200k steps (constant lr), batch 8, chunk 100 (`act_r123b`); evaluated at 100k and 200k | `Bing-lin/act_r123b` @ `29f6f1f` (public, step 200k) | 42 / 50 | 100k + temporal ensembling 39/50 (78%); **200k + temporal ensembling 46/50 (92%)** | far edge 11/11 (act_r12 TE 2/11), far corner 4/4 (0/4), blue x < 8.85 12/16 (5/16), near 19/28 (21/28). 200k: near 26/28, 7 flips to success and none to failure; 2 of the 4 failures are at blue x 8.80, outside the data | Seeds 43, 44 on 200k |
 | 2b (GR00T) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | GR00T N1.5 (`nvidia/GR00T-N1.5-3B`, lerobot 0.4.4), 12k steps, batch 32, seed 42; projector + action head trained, LLM + vision frozen; bf16, chunk 50 (`groot_r12`) | `kkyucheng/groot_r12` @ `0769cdf` (public) | 42 / 50 | pending | | Roll out on gpu01 (`--policy_type lerobot-groot`); compare with `dp_r12` / `act_r12` |
 | 3 (GR00T) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | GR00T N1.5, same settings as `groot_r12` (`groot_r123b`) | `kkyucheng/groot_r123b` @ `36c6a2c` (public) | 42 / 50 | pending | | |
@@ -240,7 +241,7 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
 - Failures: episodes 20, 26, 32, 39, 49. Episode 39 also failed in both dp_r123b runs.
 - Seeds 43 and 44 (50 each, other layouts): 39/50 and 42/50. Seeds 42/43/44: 45, 39, 42, mean **42/50 (84%)**.
 - Video run (seed 42 again, `rollouts/seed42_run2_video.jsonl` on HF): 43/50. Episodes 20 and 26 fail in both seed-42 runs.
-- Next: DP 200k from scratch on r123b (`dp_r123b_200k`, README A2), result 12/18 morning.
+- Next: DP 200k from scratch on r123b, see below.
 
 ## GR00T results (12/17, Policy C)
 
@@ -263,3 +264,21 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
   of 1.07B; about 2.65 s/step instead of 2.96). Started 12/17 21:47, W&B
   [`trdgpbzy`](https://wandb.ai/k22062515-national-tsing-hua-university/lerobot/runs/trdgpbzy); uploads to
   `kkyucheng/groot_r12_frozen` when done (ETA 12/18 about 06:40).
+
+## DP 200k results (12/18)
+
+- `dp_r123b_200k`: same settings as `dp_r123b`, `--steps=200000` (about 4.9 epochs). Stopped at step 42k to
+  record dp_r12ft videos first, then resumed from the 40k checkpoint (`--resume=true`). Final loss 0.002.
+- Rollout (seed 42, 50, same layouts): **42/50**. Against dp_r123b (100k), 10 episodes flip to success, 2 to failure.
+
+| Blue cup start (y) | dp_r12 | dp_r123b (100k) | dp_r123b_200k | dp_r12ft |
+|---|---|---|---|---|
+| far edge (>= 6.55) | 1/11 | 5/11 | 8/11 | 9/11 |
+| middle (6.50-6.55) | 8/11 | 11/11 | 11/11 | 11/11 |
+| near (< 6.50) | 26/28 | 18/28 | 23/28 | 25/28 |
+
+- 200k from scratch and the 30k fine-tune end within the run-to-run spread (42 vs 45). This matches ACT
+  (100k 39 -> 200k 46): 100k steps undertrain the 538-episode set. Fine-tuning gets there with less compute.
+- Failures: episodes 3, 4, 5, 20, 23, 29, 42, 44. Episode 20 also fails in both dp_r12ft seed-42 runs.
+- dp_r12 video run (seed 42 again): 34/50 (first run 35/50). 12 episodes fail in both dp_r12 runs:
+  14, 19, 24, 27, 29, 32, 33, 36, 39, 42, 48, 49. Videos: `Qian0203/dp_r12` `rollout_videos/seed42/`.
