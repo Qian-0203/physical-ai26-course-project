@@ -34,7 +34,7 @@
 | Policy A：Diffusion Policy | Qian | 三輪訓練、fine-tune、W&B loss curve | §3 Policy Training | 🟡 |
 | Policy B：ACT | **Victor** | 訓練 ACT，用同樣的評測跑 50 次，和 DP 比較 | §3 / §4 比較 | 🟡 |
 | Policy C：GR00T | **Kevin** | 訓練 GR00T，用同樣的評測跑 50 次，和 DP 比較 | §3 / §4 比較 | 🟡 |
-| Data verification | 待認領 | 對 r12、r3 跑 verify、產生覆蓋率圖 | §4 Data Quality | ⬜ |
+| Data verification | **Jerry** | 對 r12、r3 跑 verify、產生覆蓋率圖 | §4 Data Quality | ⬜ |
 | Evaluation & failure analysis | Kai | compare 報告、看失敗影片分類、截圖 | §4 Policy Results | ⬜ |
 | Report figures | **Jerry** | 五張報告用圖、英文圖說和繪圖程式，放在 [`report/report_figures/`](report/report_figures/README.md) | §2 / §4 | ✅ |
 | Report & slides editor | 待認領 | 整合報告與投影片 | 全篇 + 投影片 | ⬜ |
