@@ -183,6 +183,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 
 | 日期 | 誰 | 做了什麼 | 結果 / 連結 |
 |---|---|---|---|
+| 12/17 | Jerry | 製作五張報告用圖（成功率、資料覆蓋率、藍杯位置與成敗、示範過程、rollout 成功／失敗對照）和英文圖說 | [`report/report_figures/`](report/report_figures/README.md)；PDF 和 PNG 都有，附繪圖程式和資料 |
 | 12/17 | Kevin | GR00T N1.5 `groot_r12`（r12，12k 步，batch 32，DGX Spark）訓練完並上傳 | loss 0.47 → 0.004；HF [`kkyucheng/groot_r12`](https://huggingface.co/kkyucheng/groot_r12) @ `0769cdf`；rollout 待跑；`groot_r123b`、`groot_r12_frozen`（凍結動作頭）排程中；細節見 `experiments/log.md` |
 | 12/17 | Victor | 評測 `act_r123b` 200k（temporal ensembling） | **46/50（92%）**，目前最高；比 100k 多 7 個成功、沒有變失敗的，近處 19/28 → 26/28；剩下 4 個失敗中有 2 個藍杯在 x 8.80（訓練資料外）；HF [`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`；細節見 `experiments/log.md` |
 | 12/17 | Victor | 用 r123b 訓練 `act_r123b`（200k 步，RTX 5080），先評測 100k | 100k + temporal ensembling **39/50（78%）**；遠端 11/11（act_r12 是 2/11）、角落 4/4；細節見 `experiments/log.md` |
@@ -212,6 +213,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 | 每輪實驗紀錄（資料集、checkpoint、成功率） | [`experiments/log.md`](experiments/log.md) |
 | 跑過的指令（腳本自動寫入） | [`experiments/commands.log`](experiments/commands.log) |
 | 報告大綱與待辦 | [`report/outline.md`](report/outline.md) |
+| 報告用圖與英文圖說（Jerry） | [`report/report_figures/`](report/report_figures/README.md) |
 | 資料品質規格 | [`../my_specs/`](../my_specs/) |
 | 課程官方教學 | [`../docs/getting_started.md`](../docs/getting_started.md) |
 
