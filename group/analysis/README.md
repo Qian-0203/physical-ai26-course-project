@@ -12,7 +12,9 @@
 3. **`dp_r12ft` 證實了方向（§5）：45/50。** dp_r12 先學好近端，再用 r123b 微調 30k 步：近端維持 25/28（和 dp_r12 的 26/28 沒差），
    遠端 1/11 → 9/11（p = 0.002），整體 35 → 45（p = 0.02）。兩種動作風格可以在同一個模型裡共存，dp_r123b 的問題是訓練不足（稀釋），不是風格衝突。
    下一步是 dp_r12ft 換 seed 43、44 確認，以及 dp_r123b 從頭訓練 200k 步（實驗 A2）。
-4. 要定案得看 gpu01 上的 rollout `.jsonl` 和失敗影片，分類方式見 §6。
+4. **失敗影片（§6）：dp_r123b 近端的失敗主要是「夾起後停在空中不放下」（5/7），dp_r12ft 完全沒有這種失敗。**
+   錯在搬運階段而不是夾取階段，再次排除 H1，支持 H2。compare 顯示 r12 缺的那格 dp_r12 是 0/4，補資料後 dp_r12ft 4/4。
+5. dp_r12ft 三個 seed 平均約 **42/50（84%）**，報告請用這個數字；同一佈局重跑的結果變動很大，不要用單一回合下結論。
 
 使用的資料（都固定 commit）：
 
@@ -23,6 +25,7 @@
 | 資料集 r123b（538 筆 = r1 + r2 + r3） | `Qian0203/cup_stacking_r123b@8d7522b` | verify、離線分析、開環測試（含影片） |
 | 模型 dp_r12 | `Qian0203/dp_r12@4c47d4d` | 開環測試 |
 | 模型 dp_r123b | `Qian0203/dp_r123b@5c37e04` | 開環測試 |
+| rollout log 與影片 | `Qian0203/dp_r12@1afa3ae`、`dp_r123b@7a4c65b`、`dp_r12ft@1652616`（`rollouts/`、`rollout_videos/`） | compare、失敗分類（§6） |
 
 Rollout 成功率用的是 `group/experiments/log.md` 的數字（seed 42、50 回合，兩個模型同一組 50 個佈局）。
 
@@ -162,26 +165,62 @@ python group/analysis/open_loop_eval.py --per-group 12
   這直接否定了 H1「兩種風格互相干擾」的說法，和 §4(a) 開環測試的結果一致。
 - **結論：H2 是主因。** 從頭在 r123b 訓練 100k 步（約 2.4 輪）不夠；先學好 r12 再微調，等於讓近端示範被看了 3.64 輪以上。
   ACT 在 r123b 從 100k 拉到 200k 也進步了 7 個（39 → 46），方向相同。
-- dp_r12ft 的失敗：第 20、26、32、39、49 回合；第 39 回合在 dp_r123b 兩次 rollout 也都失敗，影片到手後優先看這一個。
-- 還沒做：dp_r12ft 只有一個 seed；dp_r123b 200k 從頭訓練（A2）可以分辨「需要先學 r12」還是「只是步數不夠」。
+- dp_r12ft 的失敗：第 20、26、32、39、49 回合。
+- 換 seed 之後 dp_r12ft 平均約 42/50（seed 42/43/44 = 45、39、42），見 §6.3；仍明顯高於 dp_r12 的 35/50。
+- 還沒做：dp_r123b 200k 從頭訓練（A2）可以分辨「需要先學 r12」還是「只是步數不夠」。
 
-## 6. 失敗分類（拿到 gpu01 的檔案後做）
+## 6. 失敗分類與 compare（12/17，Qian 上傳到 HF 的 rollout）
 
-需要跟 Qian 拿：`outputs/rollout/20261215-071653.jsonl`（dp_r12）、dp_r123b 的 `.jsonl`、`outputs/rollout_video/`（dp_r123b，50 支）。
+資料：[`Qian0203/dp_r12`](https://huggingface.co/Qian0203/dp_r12) `rollouts/`、[`Qian0203/dp_r123b`](https://huggingface.co/Qian0203/dp_r123b) 與
+[`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) 的 `rollouts/`、`rollout_videos/seed42/`。
+影片是 seed 42 的**第二次** rollout（`seed42_run2_video.jsonl`）：dp_r123b 38/50（12 支失敗）、dp_r12ft 43/50（7 支失敗）。dp_r12 沒有影片。
 
-1. 跑 `python scripts/store.py compare --store stores/cup_stacking_r12 --spec my_specs/*.ttl --rollout-log <dp_r12.jsonl>`，
-   dp_r123b 也一樣（換成 `stores/cup_stacking_r123b`）→ 得到覆蓋範圍內 vs 範圍外的成功率（報告 §4）。
-2. 每支失敗影片看完給一個標籤（先看 ep02、ep03、ep39、ep48）：
+### 6.1 compare：資料覆蓋範圍內 vs 外
 
-| 標籤 | 看到什麼 | 指向哪個原因 |
-|---|---|---|
-| `miss_late` | 夾爪在杯子上方或後方才閉合，手臂還在往下 | H1（晚夾被帶到近端） |
-| `miss_offset` | 夾爪閉合在杯子旁邊，xy 偏掉 | 位置覆蓋不足 |
-| `push` | 閉合前就撞到藍杯把它推走 | 接近高度 |
-| `drop_carry` | 搬運途中杯子滑掉 | 夾取高度 / 速度 |
-| `release_off` | 放開了但離粉杯超過 5 cm，或卡在杯緣掉下來 | 放置精度 |
-| `knock_pink` | 粉杯被撞歪或撞倒 | 接近路徑 |
-| `timeout` | 20 秒到了還在動或猶豫 | 動作多峰（H1）或超出分布 |
+```bash
+# log 先複製成 outputs/rollout/<模型>__<檔名>.jsonl，圖才不會互相覆蓋
+python scripts/store.py compare --store stores/cup_stacking_r12 --spec my_specs/object_pose.ttl     my_specs/image_augmentation.ttl my_specs/object_property.ttl --rollout-log outputs/rollout/dp_r12__seed42.jsonl
+python scripts/store.py compare --store stores/cup_stacking_r123b --spec ...（同上） --rollout-log outputs/rollout/dp_r123b__*.jsonl outputs/rollout/dp_r12ft__*.jsonl
+```
 
-   每支記一行到這個資料夾的 `failures.csv`：`episode, 標籤, 藍杯 y 區段, 光線, 備註, 截圖檔名`；最清楚的 2–3 張截圖放 `group/report/figs/`。
-3. 統計近端失敗的標籤：dp_r123b 近端失敗如果大多是 `miss_late` / `timeout` → 支持 H1；如果標籤分布和 dp_r12 差不多 → 支持 H2。
+| 模型（訓練資料） | 範圍內成功 | 範圍外成功 | 說明 |
+|---|---|---|---|
+| dp_r12（r12） | 35/46 | **0/4** | 範圍外的 4 個全在藍杯 x 8.80–8.85、y 6.53–6.58（r12 那格 0 筆），全部失敗 |
+| dp_r123b、dp_r12ft（r123b） | 全部 50/50 都在範圍內 | — | r123b 補齊了那一格；光線、用詞兩軸所有模型都 100% 在範圍內 |
+
+- 這是報告 §4 最直接的「資料 → 成功率」證據：r12 缺的那一格 dp_r12 是 0/4；補資料後 dp_r12ft 在同樣 4 個佈局成功 4/4（第 24、27、29、33 回合）。
+- 「範圍內」也不保證成功：`compare_dp_r12ft_blue_cup.png` 右下角（藍杯 x 8.90–9.00、y < 6.43）是紅的，但那裡只有 2 個佈局（ep39、ep49），dp_r12ft 第二次重跑兩個都成功，屬於 §6.3 的重跑變異，不是資料問題。
+- 用詞（"blue cup" vs "blue object"）在各次 rollout 的成功率高低不一致，看不出影響。
+- 圖：`compare_dp_r12_blue_cup.png`、`compare_dp_r123b_run2_blue_cup.png`、`compare_dp_r12ft_blue_cup.png`；完整輸出 `compare_dp_r12.txt`、`compare_r123b.txt`。
+
+### 6.2 失敗影片分類
+
+19 支失敗影片每支做成「front 鏡頭放大 + wrist 鏡頭，每秒一格」的拼圖逐一判讀，結果在 `report/figs/failures.csv`（一支一行）。
+實際看到的只有三類，所以把原本預先定的 7 個標籤合併成：
+
+| 標籤 | 看到什麼 | dp_r123b（12） | dp_r12ft（7） |
+|---|---|---|---|
+| `hover` | 夾起藍杯後升高，停在空中或在粉杯上方來回，到 20 秒都沒放下 | **5（全部在近端）** | **0** |
+| `place_off` | 放下了但沒疊上：放在粉杯旁、斜靠杯緣或傾倒 | 5 | 5 |
+| `miss_grasp` | 夾爪閉合時沒夾到，藍杯留在桌上 | 2 | 2 |
+
+截圖 `failure_examples.png`（左到右：hover dp_r123b ep44、place_off dp_r123b ep27、miss_grasp dp_r12ft ep48）。
+
+**讀法：**
+- **dp_r123b 近端掉分的主要形式是 `hover`**：這次 rollout 近端失敗 7 個，其中 5 個是夾起後停在空中不放。
+  沒有一支是「晚夾」或夾取階段的錯誤，所以 H1（晚夾被帶到近端）再次被排除。
+- `hover` 發生在**搬運階段**，正好對上 §4(b) 開環測試裡 dp_r123b 只在近端「接近 / 搬運」誤差變大的結果。
+- 多訓練之後 `hover` 就消失：dp_r12ft 0 支；dp_r123b 自己近端也隨步數上升（60k 4/28 → 80k 16/28 → 100k 18–21/28）。
+  這是 H2（訓練不足）最直接的證據。
+- 剩下的 `place_off` 和 `miss_grasp` 兩個模型的數量差不多，是 DP 本身的放置 / 夾取精度問題，加步數不一定能解決。
+  兩杯距離和失敗沒有明顯關係（place_off 中位數 0.19 m，全部 rollout 0.23 m）；`miss_grasp` 4 支的色溫都低於全部 rollout 的中位數（3373–4297 K vs 4350 K），
+  和「暖光是弱點」一致，但只有 4 支，只能當線索，可以用 A3（影像增強）檢驗。
+- 限制：`hover` 也可能部分來自 r3 在中、遠端較晚放開（9.5–9.9 s vs 8.58 s）讓模型「等更久」，但 hover 一直持續到 20 秒，遠超過任何示範，
+  所以主因仍是搬運狀態沒學好。
+
+### 6.3 同一佈局重跑的變異
+
+同一個 checkpoint、同一個 seed 跑兩次，**失敗的回合幾乎不重疊**：dp_r123b 16 個與 12 個失敗只共有 4 個（2、3、39、48）；
+dp_r12ft 5 個與 7 個只共有 2 個（20、26）。所以：
+- 不要用「某一回合從成功變失敗」下結論，每區只有 11–28 個佈局，要看整體比例。
+- dp_r12ft 換 seed：seed 42 為 45、43（兩次），seed 43 為 39，seed 44 為 42，**平均約 42/50（84%）**。報告裡 dp_r12ft 應寫 84%（三個 seed 範圍 39–45），不是只寫 45/50。

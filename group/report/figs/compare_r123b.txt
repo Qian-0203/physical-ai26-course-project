@@ -1,0 +1,474 @@
+Store   : stores\cup_stacking_r123b
+Spec    : object_pose
+Rollout : dp_r123b__seed42_run1  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 34 succeeded
+
+[blue_cup] your area x=8.800..9.000 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 34/50 covered vs 0/0 not covered
+
+[pink_cup] your area x=9.000..9.200 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 34/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 50/50 runs (100%)
+  success 34/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_pose
+Rollout : dp_r123b__seed42_run2_video  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 38 succeeded
+
+[blue_cup] your area x=8.800..9.000 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 38/50 covered vs 0/0 not covered
+
+[pink_cup] your area x=9.000..9.200 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 38/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 50/50 runs (100%)
+  success 38/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_pose
+Rollout : dp_r12ft__seed42  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 45 succeeded
+
+[blue_cup] your area x=8.800..9.000 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 45/50 covered vs 0/0 not covered
+
+[pink_cup] your area x=9.000..9.200 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 45/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 50/50 runs (100%)
+  success 45/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_pose
+Rollout : dp_r12ft__seed42_run2_video  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 43 succeeded
+
+[blue_cup] your area x=8.800..9.000 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 43/50 covered vs 0/0 not covered
+
+[pink_cup] your area x=9.000..9.200 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 43/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 50/50 runs (100%)
+  success 43/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_pose
+Rollout : dp_r12ft__seed43  (eval/cup_stacking_eval.py, seed 43)
+Runs    : 50 finished, 39 succeeded
+
+[blue_cup] your area x=8.800..9.000 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 39/50 covered vs 0/0 not covered
+
+[pink_cup] your area x=9.000..9.200 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 39/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 50/50 runs (100%)
+  success 39/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_pose
+Rollout : dp_r12ft__seed44  (eval/cup_stacking_eval.py, seed 44)
+Runs    : 50 finished, 42 succeeded
+
+[blue_cup] your area x=8.800..9.000 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 15/15 sampled cells, 50/50 runs (100%)
+  success: 42/50 covered vs 0/0 not covered
+
+[pink_cup] your area x=9.000..9.200 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 42/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 50/50 runs (100%)
+  success 42/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : image_augmentation
+Rollout : dp_r123b__seed42_run1  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 34 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 3 episodes each
+  covered: 50/50 runs (100%)
+  success: 34/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 50/50 runs (100%)
+  success 34/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : image_augmentation
+Rollout : dp_r123b__seed42_run2_video  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 38 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 3 episodes each
+  covered: 50/50 runs (100%)
+  success: 38/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 50/50 runs (100%)
+  success 38/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : image_augmentation
+Rollout : dp_r12ft__seed42  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 45 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 3 episodes each
+  covered: 50/50 runs (100%)
+  success: 45/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 50/50 runs (100%)
+  success 45/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : image_augmentation
+Rollout : dp_r12ft__seed42_run2_video  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 43 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 3 episodes each
+  covered: 50/50 runs (100%)
+  success: 43/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 50/50 runs (100%)
+  success 43/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : image_augmentation
+Rollout : dp_r12ft__seed43  (eval/cup_stacking_eval.py, seed 43)
+Runs    : 50 finished, 39 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 3 episodes each
+  covered: 50/50 runs (100%)
+  success: 39/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 50/50 runs (100%)
+  success 39/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : image_augmentation
+Rollout : dp_r12ft__seed44  (eval/cup_stacking_eval.py, seed 44)
+Runs    : 50 finished, 42 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 3 episodes each
+  covered: 50/50 runs (100%)
+  success: 42/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 50/50 runs (100%)
+  success 42/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_property
+Rollout : dp_r123b__seed42_run1  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 34 succeeded
+
+[blue_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "blue cup" (name)              337 / 10   seen    22/24
+  "blue object" (color)          201 / 10   seen    12/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 34/50 seen vs 0/0 unseen or unrecognized references
+
+[pink_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "pink cup" (name)              337 / 10   seen    22/24
+  "pink object" (color)          201 / 10   seen    12/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 34/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 34/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_property
+Rollout : dp_r123b__seed42_run2_video  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 38 succeeded
+
+[blue_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "blue cup" (name)              337 / 10   seen    17/24
+  "blue object" (color)          201 / 10   seen    21/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 38/50 seen vs 0/0 unseen or unrecognized references
+
+[pink_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "pink cup" (name)              337 / 10   seen    17/24
+  "pink object" (color)          201 / 10   seen    21/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 38/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 38/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_property
+Rollout : dp_r12ft__seed42  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 45 succeeded
+
+[blue_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "blue cup" (name)              337 / 10   seen    23/24
+  "blue object" (color)          201 / 10   seen    22/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 45/50 seen vs 0/0 unseen or unrecognized references
+
+[pink_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "pink cup" (name)              337 / 10   seen    23/24
+  "pink object" (color)          201 / 10   seen    22/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 45/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 45/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_property
+Rollout : dp_r12ft__seed42_run2_video  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 50 finished, 43 succeeded
+
+[blue_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "blue cup" (name)              337 / 10   seen    23/24
+  "blue object" (color)          201 / 10   seen    20/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 43/50 seen vs 0/0 unseen or unrecognized references
+
+[pink_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "pink cup" (name)              337 / 10   seen    23/24
+  "pink object" (color)          201 / 10   seen    20/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 43/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 43/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_property
+Rollout : dp_r12ft__seed43  (eval/cup_stacking_eval.py, seed 43)
+Runs    : 50 finished, 39 succeeded
+
+[blue_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "blue cup" (name)              337 / 10   seen    21/29
+  "blue object" (color)          201 / 10   seen    18/21
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 39/50 seen vs 0/0 unseen or unrecognized references
+
+[pink_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "pink cup" (name)              337 / 10   seen    21/29
+  "pink object" (color)          201 / 10   seen    18/21
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 39/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 39/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores\cup_stacking_r123b
+Spec    : object_property
+Rollout : dp_r12ft__seed44  (eval/cup_stacking_eval.py, seed 44)
+Runs    : 50 finished, 42 succeeded
+
+[blue_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "blue cup" (name)              337 / 10   seen    24/29
+  "blue object" (color)          201 / 10   seen    18/21
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 42/50 seen vs 0/0 unseen or unrecognized references
+
+[pink_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "pink cup" (name)              337 / 10   seen    24/29
+  "pink object" (color)          201 / 10   seen    18/21
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 42/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 42/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : dp_r123b__seed42_run1
+Specs   : object_pose, image_augmentation, object_property
+
+In distribution on every axis (object_pose, image_augmentation, object_property): 50/50 runs (100%)
+  success 34/50 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : dp_r123b__seed42_run2_video
+Specs   : object_pose, image_augmentation, object_property
+
+In distribution on every axis (object_pose, image_augmentation, object_property): 50/50 runs (100%)
+  success 38/50 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : dp_r12ft__seed42
+Specs   : object_pose, image_augmentation, object_property
+
+In distribution on every axis (object_pose, image_augmentation, object_property): 50/50 runs (100%)
+  success 45/50 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : dp_r12ft__seed42_run2_video
+Specs   : object_pose, image_augmentation, object_property
+
+In distribution on every axis (object_pose, image_augmentation, object_property): 50/50 runs (100%)
+  success 43/50 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : dp_r12ft__seed43
+Specs   : object_pose, image_augmentation, object_property
+
+In distribution on every axis (object_pose, image_augmentation, object_property): 50/50 runs (100%)
+  success 39/50 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : dp_r12ft__seed44
+Specs   : object_pose, image_augmentation, object_property
+
+In distribution on every axis (object_pose, image_augmentation, object_property): 50/50 runs (100%)
+  success 42/50 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
+
+Findings written to stores\cup_stacking_r123b\findings/
+Figures written to stores\cup_stacking_r123b\figures\compare/ (18):
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r123b__seed42_run1__blue_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r123b__seed42_run1__pink_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r123b__seed42_run2_video__blue_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r123b__seed42_run2_video__pink_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r12ft__seed42__blue_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r12ft__seed42__pink_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r12ft__seed42_run2_video__blue_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r12ft__seed42_run2_video__pink_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r12ft__seed43__blue_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r12ft__seed43__pink_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r12ft__seed44__blue_cup.png
+  stores\cup_stacking_r123b\figures\compare\object_pose__dp_r12ft__seed44__pink_cup.png
+  stores\cup_stacking_r123b\figures\compare\image_augmentation__dp_r123b__seed42_run1__rect_light.png
+  stores\cup_stacking_r123b\figures\compare\image_augmentation__dp_r123b__seed42_run2_video__rect_light.png
+  stores\cup_stacking_r123b\figures\compare\image_augmentation__dp_r12ft__seed42__rect_light.png
+  stores\cup_stacking_r123b\figures\compare\image_augmentation__dp_r12ft__seed42_run2_video__rect_light.png
+  stores\cup_stacking_r123b\figures\compare\image_augmentation__dp_r12ft__seed43__rect_light.png
+  stores\cup_stacking_r123b\figures\compare\image_augmentation__dp_r12ft__seed44__rect_light.png
