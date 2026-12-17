@@ -185,6 +185,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 
 | 日期 | 誰 | 做了什麼 | 結果 / 連結 |
 |---|---|---|---|
+| 12/17 | kai | 開環測試、compare、失敗影片分類|結論 H2（訓練不足），dp_r123b 近端失敗多是夾起後停在空中不放下；見 [`analysis/README.md`](analysis/README.md)  |
 | 12/17 | Kevin | GR00T N1.5 `groot_r123b`（r123b，12k 步，batch 32，DGX Spark）訓練完並上傳；`groot_r12_frozen`（凍結動作頭）開始訓練 | loss 0.48 → 0.005；HF [`kkyucheng/groot_r123b`](https://huggingface.co/kkyucheng/groot_r123b) @ `36c6a2c`；rollout 待跑；細節見 `experiments/log.md` |
 | 12/17 | Jerry | Data verification：重跑 r1、r12、r3、r123b 的 verify，跑 7 份 DP rollout 的 compare，寫報告 §4 英文草稿；更正 `my_specs/README.md` 的 ±5 cm 說明和 `log.md` 的 verify 狀態 | `dp_r12` 範圍內 35/46、範圍外 0/4；[`data_verification/`](data_verification/README.md) |
 | 12/17 | Jerry | 製作五張報告用圖（成功率、資料覆蓋率、藍杯位置與成敗、示範過程、rollout 成功／失敗對照）和英文圖說 | [`report/report_figures/`](report/report_figures/README.md)；PDF 和 PNG 都有，附繪圖程式和資料 |
