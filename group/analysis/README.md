@@ -13,7 +13,7 @@
    遠端 1/11 → 9/11（p = 0.002），整體 35 → 45（p = 0.02）。兩種動作風格可以在同一個模型裡共存，dp_r123b 的問題是訓練不足（稀釋），不是風格衝突。
    下一步是 dp_r12ft 換 seed 43、44 確認，以及 dp_r123b 從頭訓練 200k 步（實驗 A2）。
 4. **失敗影片（§6）：dp_r123b 近端的失敗主要是「夾起後停在空中不放下」（5/7），dp_r12ft 完全沒有這種失敗。**
-   錯在搬運階段而不是夾取階段，再次排除 H1，支持 H2。compare 顯示 r12 缺的那格 dp_r12 是 0/4，補資料後 dp_r12ft 4/4。
+   錯在搬運階段而不是夾取階段，再次排除 H1，支持 H2。compare（Jerry 負責，數字與本文件一致）顯示 r12 缺的那格 dp_r12 是 0/4，補資料後 dp_r12ft 4/4。
 5. dp_r12ft 三個 seed 平均約 **42/50（84%）**，報告請用這個數字；同一佈局重跑的結果變動很大，不要用單一回合下結論。
 
 使用的資料（都固定 commit）：
@@ -175,23 +175,19 @@ python group/analysis/open_loop_eval.py --per-group 12
 [`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) 的 `rollouts/`、`rollout_videos/seed42/`。
 影片是 seed 42 的**第二次** rollout（`seed42_run2_video.jsonl`）：dp_r123b 38/50（12 支失敗）、dp_r12ft 43/50（7 支失敗）。dp_r12 沒有影片。
 
-### 6.1 compare：資料覆蓋範圍內 vs 外
+### 6.1 compare：資料覆蓋範圍內 vs 外（以 Jerry 的結果為準）
 
-```bash
-# log 先複製成 outputs/rollout/<模型>__<檔名>.jsonl，圖才不會互相覆蓋
-python scripts/store.py compare --store stores/cup_stacking_r12 --spec my_specs/object_pose.ttl     my_specs/image_augmentation.ttl my_specs/object_property.ttl --rollout-log outputs/rollout/dp_r12__seed42.jsonl
-python scripts/store.py compare --store stores/cup_stacking_r123b --spec ...（同上） --rollout-log outputs/rollout/dp_r123b__*.jsonl outputs/rollout/dp_r12ft__*.jsonl
-```
+compare 是 task 4，**由 Jerry 負責**，結果與報告 §4 Data Quality 的草稿在 [`data_verification/`](../data_verification/README.md)，
+報告用圖是他的 `report/report_figures/fig3_success_by_position`。我這裡只是為了失敗分類獨立重跑一次當交叉驗證，
+**7 份 DP rollout 的數字和 Jerry 完全一致**，報告請引用他的版本。
 
-| 模型（訓練資料） | 範圍內成功 | 範圍外成功 | 說明 |
-|---|---|---|---|
-| dp_r12（r12） | 35/46 | **0/4** | 範圍外的 4 個全在藍杯 x 8.80–8.85、y 6.53–6.58（r12 那格 0 筆），全部失敗 |
-| dp_r123b、dp_r12ft（r123b） | 全部 50/50 都在範圍內 | — | r123b 補齊了那一格；光線、用詞兩軸所有模型都 100% 在範圍內 |
+失敗分析會用到的兩點：
+- r12 缺的那一格（藍杯 x 8.80–8.85、y 6.53–6.58）dp_r12 是 0/4；補資料後 dp_r12ft 在同樣 4 個佈局成功 4/4（第 24、27、29、33 回合）。
+  dp_r12 遠端只有 1/11，有一部分就是這一格造成的。
+- 「範圍內」也不保證成功：右下角（藍杯 x 8.90–9.00、y < 6.43）只有 2 個佈局（ep39、ep49），dp_r12 和 dp_r12ft 第一次都失敗，
+  但 dp_r12ft 第二次重跑兩個都成功，屬於 §6.3 的重跑變異，不是資料問題。
 
-- 這是報告 §4 最直接的「資料 → 成功率」證據：r12 缺的那一格 dp_r12 是 0/4；補資料後 dp_r12ft 在同樣 4 個佈局成功 4/4（第 24、27、29、33 回合）。
-- 「範圍內」也不保證成功：`compare_dp_r12ft_blue_cup.png` 右下角（藍杯 x 8.90–9.00、y < 6.43）是紅的，但那裡只有 2 個佈局（ep39、ep49），dp_r12ft 第二次重跑兩個都成功，屬於 §6.3 的重跑變異，不是資料問題。
-- 用詞（"blue cup" vs "blue object"）在各次 rollout 的成功率高低不一致，看不出影響。
-- 圖：`compare_dp_r12_blue_cup.png`、`compare_dp_r123b_run2_blue_cup.png`、`compare_dp_r12ft_blue_cup.png`；完整輸出 `compare_dp_r12.txt`、`compare_r123b.txt`。
+交叉驗證的輸出留在 `report/figs/compare_*.png`、`compare_*.txt`，不放進報告。
 
 ### 6.2 失敗影片分類
 
