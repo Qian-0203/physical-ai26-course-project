@@ -239,6 +239,7 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
   to undertraining on r123b, not a conflict between the two motion styles.
 - Failures: episodes 20, 26, 32, 39, 49. Episode 39 also failed in both dp_r123b runs.
 - Seeds 43 and 44 (50 each, other layouts): 39/50 and 42/50. Seeds 42/43/44: 45, 39, 42, mean **42/50 (84%)**.
+- Video run (seed 42 again, `rollouts/seed42_run2_video.jsonl` on HF): 43/50. Episodes 20 and 26 fail in both seed-42 runs.
 - Next: DP 200k from scratch on r123b (`dp_r123b_200k`, README A2), result 12/18 morning.
 
 ## GR00T results (12/17, Policy C)

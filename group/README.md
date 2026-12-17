@@ -50,8 +50,8 @@
 | 1 | ACT 結果：訓練 + rollout（seed 42、50 次）+ loss curve | §3 §4 | Victor | 🟡 | 評測一定要用 `eval/cup_stacking_eval.py`、seed 42、50 次，才能和 DP 比；資料集用公開的 `cup_stacking_r12`；成功率和 HF hash 寫進 `experiments/log.md`。**`act_r12` 完成**：25/50，temporal ensembling 29/50，HF [`Bing-lin/act_r12`](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1`，已寫進 log.md；**`act_r123b` 200k 46/50**（100k 39/50；r123b @ `8d7522b`），HF [`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`；loss curve 截圖還沒做 |
 | 2 | GR00T 結果：同上 | §3 §4 | Kevin | 🟡 | 同上；16–24 GB GPU 要加 `--policy.tune_diffusion_model=false`（見 `docs/lerobot_training.md` §4） |
 | 3 | 對 r12、r3 跑 verify，產生覆蓋率圖 | §4 Data Quality | 待認領 | ⬜ | 照 `docs/data_verification.md`；資料集從 HF 下載（r1、r12、r3 都公開）；圖在 `stores/<name>/figures/` |
-| 4 | compare：資料覆蓋範圍內 vs 外的成功率 | §4 Data Quality | 待認領 | ⬜ | 需要 rollout 的 `.jsonl`（在 gpu01 的 `outputs/rollout/`，跟 Qian 拿）；指令見 `docs/rollout.md` §5.8 |
-| 5 | 看失敗影片、分類失敗原因、截圖 | §4 Policy Results | 待認領 | ⬜ | dp_r123b 50 支影片在 gpu01 `outputs/rollout_video/`（16 MB，跟 Qian 拿）；先看兩次都失敗的 ep02、ep03、ep39、ep48 |
+| 4 | compare：資料覆蓋範圍內 vs 外的成功率 | §4 Data Quality | 待認領 | ⬜ | 需要 rollout 的 `.jsonl`，已放在各模型 HF repo 的 `rollouts/`：[dp_r12](https://huggingface.co/Qian0203/dp_r12/tree/main/rollouts)、[dp_r123b](https://huggingface.co/Qian0203/dp_r123b/tree/main/rollouts)、[dp_r12ft](https://huggingface.co/Qian0203/dp_r12ft/tree/main/rollouts)；指令見 `docs/rollout.md` §5.8 |
+| 5 | 看失敗影片、分類失敗原因、截圖 | §4 Policy Results | 待認領 | ⬜ | 影片（seed 42，前鏡頭 + 腕部鏡頭，檔名 `epNN_succeeded/failed.mp4`）在 HF，可直接在網頁播放：[dp_r123b](https://huggingface.co/Qian0203/dp_r123b/tree/main/rollout_videos/seed42)（38/50，先看兩次都失敗的 ep02、ep03、ep39、ep48）、[dp_r12ft](https://huggingface.co/Qian0203/dp_r12ft/tree/main/rollout_videos/seed42)（43/50，先看兩次都失敗的 ep20、ep26）；同一次的 log 是 `rollouts/seed42_run2_video.jsonl` |
 | 6 | LeRobot 資料集視覺化截圖 | §2 | 待認領 | ⬜ | 照 `docs/lerobot_dataset_visualizer.md`，公開資料集可以直接在網頁上看 |
 | 7 | W&B loss curve 截圖（每個模型） | §4 Policy Results | 各模型負責人 | ⬜ | W&B project `group8_cup_stacking` |
 | 8 | 最好的 checkpoint 上傳 HF（報告必附） | §7 | Qian | ✅ | DP：[`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) @ `fa33502`（45/50）。ACT 目前最好的已上傳：[`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`（200k，temporal ensembling 46/50） |
@@ -82,6 +82,8 @@
 ```bash
 hf download Qian0203/cup_stacking_r12 --repo-type dataset --local-dir datasets/Qian0203/cup_stacking_r12
 hf download Qian0203/dp_r12 --repo-type model --local-dir checkpoints/dp_r12
+# 只下載 rollout log 和失敗影片（模型 repo 裡的 rollouts/、rollout_videos/）
+hf download Qian0203/dp_r12ft --include "rollouts/*" "rollout_videos/*" --local-dir rollouts/dp_r12ft
 ```
 
 ### 3.2 怎麼開始
@@ -185,6 +187,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 | 12/17 | Victor | 評測 `act_r123b` 200k（temporal ensembling） | **46/50（92%）**，目前最高；比 100k 多 7 個成功、沒有變失敗的，近處 19/28 → 26/28；剩下 4 個失敗中有 2 個藍杯在 x 8.80（訓練資料外）；HF [`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`；細節見 `experiments/log.md` |
 | 12/17 | Victor | 用 r123b 訓練 `act_r123b`（200k 步，RTX 5080），先評測 100k | 100k + temporal ensembling **39/50（78%）**；遠端 11/11（act_r12 是 2/11）、角落 4/4；細節見 `experiments/log.md` |
 | 12/16 | Victor | ACT `act_r12`（r12，100k）+ 三種推論設定的 rollout；開 ACT 實驗登記表 | 預設 25/50，temporal ensembling **29/50**（DP 35/50）；失敗多在示範少的位置（藍杯左邊緣、遠端）。HF [`Bing-lin/act_r12`](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1`；細節見 `experiments/log.md`；ACT 實驗先到 `experiments/act_tuning.md` 登記 |
+| 12/17 | Qian | 上傳 rollout log（`rollouts/`）和影片（`rollout_videos/`）到 dp_r12、dp_r123b、dp_r12ft 的 HF repo；錄 `dp_r12ft` 影片 | 影片那次 43/50（第一次 45/50）；兩次都失敗：ep20、ep26 |
 | 12/17 | Qian | `dp_r12ft` 用 seed 43、44 再測；開始 `dp_r123b_200k`（200k，12/18 早上出結果） | 39/50、42/50；三個 seed 平均 **42/50（84%）** |
 | 12/17 | Qian | `dp_r12ft`：`dp_r12` 用 r123b fine-tune 30k 步（lr 1e-5）並 rollout | **45/50（90%）**：遠端 1/11 → 9/11、中間 8/11 → 11/11、近端 26/28 → 25/28；和 dp_r12 比 11 個失敗變成功、1 個反過來。HF [`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) @ `fa33502` |
 | 12/17 | Qian | dp_r123b checkpoint 比較 + 失敗影片；開始 fine-tune `dp_r12ft` | 60k 17/50、80k 30/50、last 重跑 38/50（第一次 34/50，同 seed 有 20 回合結果不同） |
