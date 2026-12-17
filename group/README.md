@@ -35,7 +35,7 @@
 | Policy B：ACT | **Victor** | 訓練 ACT，用同樣的評測跑 50 次，和 DP 比較 | §3 / §4 比較 | 🟡 |
 | Policy C：GR00T | **Kevin** | 訓練 GR00T，用同樣的評測跑 50 次，和 DP 比較 | §3 / §4 比較 | 🟡 |
 | Data verification | 待認領 | 對 r12、r3 跑 verify、產生覆蓋率圖 | §4 Data Quality | ⬜ |
-| Evaluation & failure analysis | 待認領 | compare 報告、看失敗影片分類、截圖 | §4 Policy Results | ⬜ |
+| Evaluation & failure analysis | Kai | compare 報告、看失敗影片分類、截圖 | §4 Policy Results | ⬜ |
 | Report & slides editor | 待認領 | 整合報告與投影片 | 全篇 + 投影片 | ⬜ |
 
 ---
