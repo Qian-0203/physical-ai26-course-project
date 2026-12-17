@@ -34,7 +34,7 @@
 | Policy A：Diffusion Policy | Qian | 三輪訓練、fine-tune、W&B loss curve | §3 Policy Training | 🟡 |
 | Policy B：ACT | **Victor** | 訓練 ACT，用同樣的評測跑 50 次，和 DP 比較 | §3 / §4 比較 | 🟡 |
 | Policy C：GR00T | **Kevin** | 訓練 GR00T，用同樣的評測跑 50 次，和 DP 比較 | §3 / §4 比較 | 🟡 |
-| Data verification | **Jerry** | 對 r12、r3 跑 verify、產生覆蓋率圖 | §4 Data Quality | ⬜ |
+| Data verification | **Jerry** | 對 r12、r3 跑 verify、產生覆蓋率圖 | §4 Data Quality | 🟡 |
 | Evaluation & failure analysis | Kai | compare 報告、看失敗影片分類、截圖 | §4 Policy Results | ⬜ |
 | Report figures | **Jerry** | 五張報告用圖、英文圖說和繪圖程式，放在 [`report/report_figures/`](report/report_figures/README.md) | §2 / §4 | ✅ |
 | Report & slides editor | 待認領 | 整合報告與投影片 | 全篇 + 投影片 | ⬜ |
@@ -50,8 +50,8 @@
 |---|---|---|---|---|---|
 | 1 | ACT 結果：訓練 + rollout（seed 42、50 次）+ loss curve | §3 §4 | Victor | 🟡 | 評測一定要用 `eval/cup_stacking_eval.py`、seed 42、50 次，才能和 DP 比；資料集用公開的 `cup_stacking_r12`；成功率和 HF hash 寫進 `experiments/log.md`。**`act_r12` 完成**：25/50，temporal ensembling 29/50，HF [`Bing-lin/act_r12`](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1`，已寫進 log.md；**`act_r123b` 200k 46/50**（100k 39/50；r123b @ `8d7522b`），HF [`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`；loss curve 截圖還沒做 |
 | 2 | GR00T 結果：同上 | §3 §4 | Kevin | 🟡 | 同上；16–24 GB GPU 要加 `--policy.tune_diffusion_model=false`（見 `docs/lerobot_training.md` §4） |
-| 3 | 對 r12、r3 跑 verify，產生覆蓋率圖 | §4 Data Quality | 待認領 | ⬜ | 照 `docs/data_verification.md`；資料集從 HF 下載（r1、r12、r3 都公開）；圖在 `stores/<name>/figures/` |
-| 4 | compare：資料覆蓋範圍內 vs 外的成功率 | §4 Data Quality | 待認領 | ⬜ | 需要 rollout 的 `.jsonl`，已放在各模型 HF repo 的 `rollouts/`：[dp_r12](https://huggingface.co/Qian0203/dp_r12/tree/main/rollouts)、[dp_r123b](https://huggingface.co/Qian0203/dp_r123b/tree/main/rollouts)、[dp_r12ft](https://huggingface.co/Qian0203/dp_r12ft/tree/main/rollouts)；指令見 `docs/rollout.md` §5.8 |
+| 3 | 對 r12、r3 跑 verify，產生覆蓋率圖 | §4 Data Quality | Jerry | ✅ | r3、r123b 三軸達標，r12 只差藍杯一格；結果在 [`data_verification/`](data_verification/README.md)。照 `docs/data_verification.md`；資料集從 HF 下載（r1、r12、r3 都公開）；圖在 `stores/<name>/figures/` |
+| 4 | compare：資料覆蓋範圍內 vs 外的成功率 | §4 Data Quality | Jerry | 🟡 | DP 完成：`dp_r12` 範圍內 35/46、範圍外 0/4，`dp_r123b`、`dp_r12ft` 全在範圍內；ACT、GR00T 還缺公開的 rollout log；見 [`data_verification/`](data_verification/README.md)。需要 rollout 的 `.jsonl`，已放在各模型 HF repo 的 `rollouts/`：[dp_r12](https://huggingface.co/Qian0203/dp_r12/tree/main/rollouts)、[dp_r123b](https://huggingface.co/Qian0203/dp_r123b/tree/main/rollouts)、[dp_r12ft](https://huggingface.co/Qian0203/dp_r12ft/tree/main/rollouts)；指令見 `docs/rollout.md` §5.8 |
 | 5 | 看失敗影片、分類失敗原因、截圖 | §4 Policy Results | 待認領 | ⬜ | 影片（seed 42，前鏡頭 + 腕部鏡頭，檔名 `epNN_succeeded/failed.mp4`）在 HF，可直接在網頁播放：[dp_r123b](https://huggingface.co/Qian0203/dp_r123b/tree/main/rollout_videos/seed42)（38/50，先看兩次都失敗的 ep02、ep03、ep39、ep48）、[dp_r12ft](https://huggingface.co/Qian0203/dp_r12ft/tree/main/rollout_videos/seed42)（43/50，先看兩次都失敗的 ep20、ep26）；同一次的 log 是 `rollouts/seed42_run2_video.jsonl` |
 | 6 | LeRobot 資料集視覺化截圖 | §2 | 待認領 | ⬜ | 照 `docs/lerobot_dataset_visualizer.md`，公開資料集可以直接在網頁上看 |
 | 7 | W&B loss curve 截圖（每個模型） | §4 Policy Results | 各模型負責人 | ⬜ | W&B project `group8_cup_stacking` |
@@ -173,7 +173,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 |---|---|
 | 資料集 | `cup_stacking_r1` 125 筆（HF @ `8e0a504`）、[`cup_stacking_r12`](https://huggingface.co/datasets/Qian0203/cup_stacking_r12) 369 筆（HF @ `c151349`）、[`cup_stacking_r3`](https://huggingface.co/datasets/Qian0203/cup_stacking_r3) 169 筆（HF @ `8a0be84`）、[`cup_stacking_r123b`](https://huggingface.co/datasets/Qian0203/cup_stacking_r123b) = r12 + r3 538 筆（HF @ `8d7522b`），都公開 |
 | 收資料成功率 | r1 125/160（78%）；r2 244/452（54%）；r3 遠端 95/144（自適應階段）、暖光 74/129 |
-| 資料覆蓋率（verify） | r1 三軸都未達標；r2 燈光 9/9、顏色描述達標、位置 blue 15/16、pink 16/16；r3 未跑 |
+| 資料覆蓋率（verify） | r1 三軸都未達標；r2 燈光 9/9、顏色描述達標、位置 blue 15/16、pink 16/16；r12（合併）位置 blue 15/16，其餘達標；r3、r123b 三軸都達標 |
 | 策略成功率（rollout seed 42，50 次） | `dp_r1` 2/50 → `dp_r12` **35/50** → `dp_r123b` 34/50（重跑 38/50）→ `dp_r12ft`（fine-tune）**45/50**（seed 43、44：39、42，平均 84%）；ACT `act_r12`（同一份 r12）25/50，temporal ensembling 29/50；ACT `act_r123b`（同一份 r123b）100k + temporal ensembling 39/50，200k **46/50** |
 
 ---
@@ -184,6 +184,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 
 | 日期 | 誰 | 做了什麼 | 結果 / 連結 |
 |---|---|---|---|
+| 12/17 | Jerry | Data verification：重跑 r1、r12、r3、r123b 的 verify，跑 7 份 DP rollout 的 compare，寫報告 §4 英文草稿；更正 `my_specs/README.md` 的 ±5 cm 說明和 `log.md` 的 verify 狀態 | `dp_r12` 範圍內 35/46、範圍外 0/4；[`data_verification/`](data_verification/README.md) |
 | 12/17 | Jerry | 製作五張報告用圖（成功率、資料覆蓋率、藍杯位置與成敗、示範過程、rollout 成功／失敗對照）和英文圖說 | [`report/report_figures/`](report/report_figures/README.md)；PDF 和 PNG 都有，附繪圖程式和資料 |
 | 12/17 | Kevin | GR00T N1.5 `groot_r12`（r12，12k 步，batch 32，DGX Spark）訓練完並上傳 | loss 0.47 → 0.004；HF [`kkyucheng/groot_r12`](https://huggingface.co/kkyucheng/groot_r12) @ `0769cdf`；rollout 待跑；`groot_r123b`、`groot_r12_frozen`（凍結動作頭）排程中；細節見 `experiments/log.md` |
 | 12/17 | Victor | 評測 `act_r123b` 200k（temporal ensembling） | **46/50（92%）**，目前最高；比 100k 多 7 個成功、沒有變失敗的，近處 19/28 → 26/28；剩下 4 個失敗中有 2 個藍杯在 x 8.80（訓練資料外）；HF [`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`；細節見 `experiments/log.md` |
@@ -214,6 +215,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 | 每輪實驗紀錄（資料集、checkpoint、成功率） | [`experiments/log.md`](experiments/log.md) |
 | 跑過的指令（腳本自動寫入） | [`experiments/commands.log`](experiments/commands.log) |
 | 報告大綱與待辦 | [`report/outline.md`](report/outline.md) |
+| Data verification：verify、compare 結果與報告 §4 英文草稿（Jerry） | [`data_verification/`](data_verification/README.md) |
 | 報告用圖與英文圖說（Jerry） | [`report/report_figures/`](report/report_figures/README.md) |
 | 資料品質規格 | [`../my_specs/`](../my_specs/) |
 | 課程官方教學 | [`../docs/getting_started.md`](../docs/getting_started.md) |

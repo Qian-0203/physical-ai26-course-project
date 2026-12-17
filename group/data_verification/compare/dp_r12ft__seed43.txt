@@ -1,0 +1,73 @@
+Store   : stores/cup_stacking_r123b
+Spec    : object_pose
+Rollout : dp_r12ft__seed43  (eval/cup_stacking_eval.py, seed 43)
+Runs    : 50 finished, 39 succeeded
+
+[blue_cup] your area x=8.800..9.000 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 39/50 covered vs 0/0 not covered
+
+[pink_cup] your area x=9.000..9.200 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 16/16 sampled cells, 50/50 runs (100%)
+  success: 39/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 50/50 runs (100%)
+  success 39/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/cup_stacking_r123b
+Spec    : image_augmentation
+Rollout : dp_r12ft__seed43  (eval/cup_stacking_eval.py, seed 43)
+Runs    : 50 finished, 39 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 3x3 cells, >= 3 episodes each
+  covered: 50/50 runs (100%)
+  success: 39/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 50/50 runs (100%)
+  success 39/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/cup_stacking_r123b
+Spec    : object_property
+Rollout : dp_r12ft__seed43  (eval/cup_stacking_eval.py, seed 43)
+Runs    : 50 finished, 39 succeeded
+
+[blue_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "blue cup" (name)              337 / 10   seen    21/29
+  "blue object" (color)          201 / 10   seen    18/21
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 39/50 seen vs 0/0 unseen or unrecognized references
+
+[pink_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "pink cup" (name)              337 / 10   seen    21/29
+  "pink object" (color)          201 / 10   seen    18/21
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 39/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 39/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : dp_r12ft__seed43
+Specs   : object_pose, image_augmentation, object_property
+
+In distribution on every axis (object_pose, image_augmentation, object_property): 50/50 runs (100%)
+  success 39/50 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
