@@ -169,7 +169,7 @@ python group/analysis/open_loop_eval.py --per-group 12
 - 換 seed 之後 dp_r12ft 平均約 42/50（seed 42/43/44 = 45、39、42），見 §6.3；仍明顯高於 dp_r12 的 35/50。
 - 還沒做：dp_r123b 200k 從頭訓練（A2）可以分辨「需要先學 r12」還是「只是步數不夠」。
 
-## 6. 失敗分類與 compare（12/17，Qian 上傳到 HF 的 rollout）
+## 6. 失敗分類與 compare（12/17，Qian 上傳到 HF 的 rollout）(尚未fine tune版)
 
 資料：[`Qian0203/dp_r12`](https://huggingface.co/Qian0203/dp_r12) `rollouts/`、[`Qian0203/dp_r123b`](https://huggingface.co/Qian0203/dp_r123b) 與
 [`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) 的 `rollouts/`、`rollout_videos/seed42/`。
