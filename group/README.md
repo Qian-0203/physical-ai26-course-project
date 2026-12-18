@@ -137,7 +137,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 |---|---|---|---|
 | ACT | 進行中 | 16 GB GPU 可以跑，訓練快；`--policy.type=act`，評測用 `--policy_type=lerobot-act`。**想做 ACT 參數實驗的，先到 [`experiments/act_tuning.md`](experiments/act_tuning.md) 登記**（表上有還沒人認領的設定和完整指令） | Victor |
 | GR00T | 進行中 | 低於 24 GB 要加 `--policy.tune_diffusion_model=false`；評測用 `--policy_type=lerobot-groot` | Kevin |
-| SmolVLA | 有第三個人想做可以 | 可以跑，從預訓練的 `lerobot/smolvla_base` 開始；我們沒跑過，時間和設定未知，預留一天 | |
+| SmolVLA | 已完成 | 從預訓練的 `lerobot/smolvla_base` 開始，L40S 上 30k 步約 5.7 小時；評測用 `--policy_type=lerobot-smolvla`。`smolvla_r123b`（r123b，30k 步）seed 42 **32/50**，seed 42/43/44 平均 35/50（70%）。改用 float32 權重接著訓練的 `smolvla_r123b_f32` 第 15k 步 **35/50**，三個 seed 平均 77%，差距還在誤差內；30k 步沒有進步（平均 65%）。低於 ACT 和 DP。模型尚未上傳。細節見 [`experiments/log.md`](experiments/log.md) 的「SmolVLA results」 | Jerry |
 | pi0 / pi05 | 不建議 | 要另外的環境和 gated model | |
 | xvla | 不建議 | 相機名稱和動作格式跟我們的評測介面不同，要額外轉換 | |
 | vqbet / tdmpc | 不行 | rollout 不支援（課程 PDF §5.7） | |
