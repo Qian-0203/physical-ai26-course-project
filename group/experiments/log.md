@@ -315,6 +315,7 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
 - `smolvla_r123b_f32`: continue from the 30k checkpoint for 30,000 steps with the trainable weights cast to
   float32 and the forward pass under bf16 autocast (`ACCELERATE_MIXED_PRECISION=bf16`), lr restart
   1e-4 -> 1e-6 (cosine, warmup 500), other settings unchanged. Final loss 0.001 (was 0.002).
+  In this run all 145 expert tensors are float32 and 100% of their weights change in every interval.
 - By checkpoint on seeds 45 + 46 (100 episodes each; `smolvla_r123b` 60/100):
 
 | f32 checkpoint | 10k | 15k | 20k | 25k | 30k |
@@ -324,7 +325,10 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
 - 15k was chosen on seeds 45 / 46, then run on seeds 42 / 43 / 44 (not used to choose it): 35, 37, 44 =
   **116/150 (77%)** against 105/150 (70%) for `smolvla_r123b`. Paired by layout: 25 flip to success, 14 to
   failure (sign test p about 0.11), so on these seeds alone the gain is inside the run-to-run spread.
-  All six 15k runs: 227/300 (76%).
+  All six 15k runs: 227/300 (76%). A seventh on seed 47: 35/50, so 262/350 (75%).
+- Inference settings on the 15k checkpoint, seeds 45 + 46 (default: 39 + 37 = 76/100): `num_steps` 20
+  (flow-matching denoising steps, default 10) 38 + 30 = 68/100; `n_action_steps` 25: 29 + 24 = 53/100.
+  Neither beats the default, so they were not run on seeds 42 / 43 / 44.
 - 30k on five seeds: 29, 31, 37, 35, 32 = 164/250 (66%), the same as `smolvla_r123b` on those seeds
   (165/250). Lower loss did not give higher success; the far edge got worse at 30k (seed 42: 2/11).
 - Caveats: 15k is the best of five checkpoints, and its neighbours are not better than `smolvla_r123b`.
@@ -337,5 +341,7 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
   few seconds apart and check that each log has one header and 50 episodes.
 - Headless rollout in the container needed the NVIDIA EGL Vulkan ICD (`VK_ICD_FILENAMES` pointing to a
   JSON with `libEGL_nvidia.so.0`, `DISPLAY` unset); the default GLX ICD fails without an X server.
-- Checkpoints (30k, f32 15k, f32 30k), per-episode logs, rollout logs and seed 46 videos (`smolvla_r123b`
-  and f32 15k, same layouts) are kept by Jerry, not uploaded yet.
+- All 12 saved checkpoints of the two runs (every 5k steps, model only), per-episode logs, rollout logs and
+  seed 46 videos (`smolvla_r123b` and f32 15k, same layouts) are kept by Jerry, not uploaded yet.
+- The GlowsAI instance was released on 12/18 18:24 (one L40S, about 25 h, 20.83 credits). Optimizer states
+  were not kept, so neither run can be resumed.
