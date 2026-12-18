@@ -19,6 +19,8 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 | 2b (GR00T) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | GR00T N1.5 (`nvidia/GR00T-N1.5-3B`, lerobot 0.4.4), 12k steps, batch 32, seed 42; projector + action head trained, LLM + vision frozen; bf16, chunk 50 (`groot_r12`) | `kkyucheng/groot_r12` @ `0769cdf` (public) | 42 / 50 | pending | | Roll out on gpu01 (`--policy_type lerobot-groot`); compare with `dp_r12` / `act_r12` |
 | 3 (GR00T) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | GR00T N1.5, same settings as `groot_r12` (`groot_r123b`) | `kkyucheng/groot_r123b` @ `36c6a2c` (public) | 42 / 50 | pending | | |
 | 2b (GR00T frozen) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | GR00T N1.5, as `groot_r12` but action head frozen (`--policy.tune_diffusion_model=false`, projector only) (`groot_r12_frozen`) | training since 12/17 21:47 (DGX Spark, ETA 12/18 ~06:40) → `kkyucheng/groot_r12_frozen` | 42 / 50 | pending | | |
+| 3 (SmolVLA) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | SmolVLA from `lerobot/smolvla_base` (lerobot 0.4.4), 30k steps, batch 64, lr 1e-4 (cosine), chunk 50, action expert only (`smolvla_r123b`) | local, kept by Jerry (not uploaded) | 42 / 50 | **32/50 (64%)**; seeds 43, 44: 36/50, 37/50 (mean 70%) | Compare not run; same layouts as `dp_r12ft` (all in dist). Far edge 7/11, middle 6/11, near 19/28 | Continue training with float32 weights (`smolvla_r123b_f32`) |
+| 3 (SmolVLA f32) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | Start from `smolvla_r123b` (30k), +30k steps with trainable weights in float32 (bf16 autocast), lr restart 1e-4 (cosine), batch 64 (`smolvla_r123b_f32`); evaluated at 15k and 30k | local, kept by Jerry (not uploaded) | 42 / 50 | 15k: **35/50 (70%)**; seeds 43, 44: 37/50, 44/50 (mean 77%). 30k: 29/50; seeds 43, 44: 31/50, 37/50 (mean 65%) | Compare not run; same layouts. 15k: far edge 7/11, middle 7/11, near 21/28. 30k: far edge 2/11, middle 6/11, near 21/28 | |
 
 ## Data collection notes (before iteration 1)
 
@@ -282,3 +284,58 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
 - Failures: episodes 3, 4, 5, 20, 23, 29, 42, 44. Episode 20 also fails in both dp_r12ft seed-42 runs.
 - dp_r12 video run (seed 42 again): 34/50 (first run 35/50). 12 episodes fail in both dp_r12 runs:
   14, 19, 24, 27, 29, 32, 33, 36, 39, 42, 48, 49. Videos: `Qian0203/dp_r12` `rollout_videos/seed42/`.
+
+## SmolVLA results (12/18, Jerry)
+
+- Trained and rolled out on a rented GlowsAI L40S (48 GB), repo at `133a3d3`, lerobot 0.4.4, torch 2.7.0.
+- `smolvla_r123b`: `lerobot-train` from a local copy of `lerobot/smolvla_base` with the `config.json` input
+  features set to our two cameras, `Qian0203/cup_stacking_r123b` @ `8d7522b`, 30,000 steps, batch 64 (about
+  5.9 epochs), seed 1000, lr 1e-4 -> 2.5e-6 (cosine, warmup 1000), `chunk_size` = `n_action_steps` = 50,
+  default freeze flags (`freeze_vision_encoder` and `train_expert_only` true; 100M of 450M parameters
+  trained). 12/17 20:27 to 12/18 02:10 (about 0.69 s/step). Final loss 0.002.
+- Rollout: `scripts/rollout.py --policy_type=lerobot-smolvla`, 50 episodes, `--num_envs 4`, in the IsaacLab
+  container on the same machine. Seed 42: **32/50**. Seeds 43 / 44: 36, 37 (second runs: 35, 38).
+  Seeds 42/43/44 mean **35/50 (70%)**. Seeds 45 / 46: 32, 28. All seven runs: 238/350 (68%).
+
+| Blue cup start (y), seed 42 | smolvla_r123b | f32 15k | f32 30k | dp_r12ft |
+|---|---|---|---|---|
+| far edge (>= 6.55) | 7/11 | 7/11 | 2/11 | 9/11 |
+| middle (6.50-6.55) | 6/11 | 7/11 | 6/11 | 11/11 |
+| near (< 6.50) | 19/28 | 21/28 | 21/28 | 25/28 |
+
+- Failures (`smolvla_r123b`, seed 42): episodes 1, 2, 3, 5, 6, 8, 10, 12, 13, 14, 19, 30, 38, 39, 41, 42, 44, 49.
+- Other settings on seed 45 (30k checkpoint: 32/50): `n_action_steps` 25 -> 36/50, 10 -> 23/50; checkpoint
+  10k 22/50, 20k 31/50.
+- Failure videos (seed 46, 22 failures): 13 missed grasps (the gripper closes beside the cup, then the arm
+  goes on to the pink cup empty and does not retry), 9 cups placed off-centre and fallen.
+- Finding: SmolVLA creates its action expert in bfloat16 and trains it in bfloat16. Once the learning rate
+  decays, updates smaller than one bfloat16 step are rounded away. Share of the expert's bf16 weights that
+  changed between saved checkpoints: 68% (base -> 5k), 59%, 53%, 34%, 17%, 5.46% (25k -> 30k). The float32
+  weights changed 100% in every interval.
+- `smolvla_r123b_f32`: continue from the 30k checkpoint for 30,000 steps with the trainable weights cast to
+  float32 and the forward pass under bf16 autocast (`ACCELERATE_MIXED_PRECISION=bf16`), lr restart
+  1e-4 -> 1e-6 (cosine, warmup 500), other settings unchanged. Final loss 0.001 (was 0.002).
+- By checkpoint on seeds 45 + 46 (100 episodes each; `smolvla_r123b` 60/100):
+
+| f32 checkpoint | 10k | 15k | 20k | 25k | 30k |
+|---|---|---|---|---|---|
+| seeds 45 + 46 | 52/100 | **76/100** | 66/100 | 55/100 | 67/100 |
+
+- 15k was chosen on seeds 45 / 46, then run on seeds 42 / 43 / 44 (not used to choose it): 35, 37, 44 =
+  **116/150 (77%)** against 105/150 (70%) for `smolvla_r123b`. Paired by layout: 25 flip to success, 14 to
+  failure (sign test p about 0.11), so on these seeds alone the gain is inside the run-to-run spread.
+  All six 15k runs: 227/300 (76%).
+- 30k on five seeds: 29, 31, 37, 35, 32 = 164/250 (66%), the same as `smolvla_r123b` on those seeds
+  (165/250). Lower loss did not give higher success; the far edge got worse at 30k (seed 42: 2/11).
+- Caveats: 15k is the best of five checkpoints, and its neighbours are not better than `smolvla_r123b`.
+  A bf16 control with the same lr restart was stopped at 4.4k steps, so float32, the lr restart and the
+  checkpoint choice are not separated. The same checkpoint and seed agree in only 34 of 50 episodes
+  between two runs (15k, seed 46: 37 and 35).
+- Pitfall: `rollout.py` names the per-episode log by the second (`outputs/rollout/<timestamp>.jsonl`). Two
+  rollouts that open it in the same second overwrite each other. This damaged the first seed 43 / 44 logs
+  of `smolvla_r123b` (their totals are counted in the process and are valid). Start parallel rollouts a
+  few seconds apart and check that each log has one header and 50 episodes.
+- Headless rollout in the container needed the NVIDIA EGL Vulkan ICD (`VK_ICD_FILENAMES` pointing to a
+  JSON with `libEGL_nvidia.so.0`, `DISPLAY` unset); the default GLX ICD fails without an X server.
+- Checkpoints (30k, f32 15k, f32 30k), per-episode logs, rollout logs and seed 46 videos (`smolvla_r123b`
+  and f32 15k, same layouts) are kept by Jerry, not uploaded yet.
