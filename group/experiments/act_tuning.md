@@ -31,7 +31,8 @@
 | `act_lr3e-5` | `--policy.optimizer_lr=3e-5` | 是 | 待認領 | | ⬜ | | |
 | `act_aug` | `--dataset.image_transforms.enable=true` | 是 | 待認領 | | ⬜ | | |
 | `act_r12` 其他 seed | 評測時 `--seed=43`、`44`（TE） | 否 | 待認領 | | ⬜ | | |
-| `act_r123b` 200k 其他 seed | 評測時 `--seed=43`、`44`（TE） | 否 | 待認領 | | ⬜ | | 確認 46/50 不是運氣。`hf download Bing-lin/act_r123b --local-dir outputs/train/act_r123b/checkpoints/last/pretrained_model`，再 `python group/diag/enable_te.py act_r123b`，評測 `act_r123b_te` |
+| `act_r123b` 200k 其他 seed | TE 0.01，補 seed 43、44 | 否 | Cody | L40S | ✅ | 重跑 **46/50** | seed 43、44：47/50、45/50；三組 **138/150**。HF `Bing-lin/act_r123b` @ `29f6f1f` |
+| `act_r123b` 200k TE 係數 | 只改 `temporal_ensemble_coeff`，固定 `n_action_steps=1` | 否 | Cody | L40S | ✅ | 0.005、0.01、0.02 都是 **46/50** | 逐回合成敗相同，保留 0.01。見 [log.md](log.md#act-200k-multi-seed-evaluation-and-te-sweep-1219-cody) |
 
 想試表上沒有的設定，自己加一列再開始。
 

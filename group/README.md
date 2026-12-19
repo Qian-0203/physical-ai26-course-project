@@ -14,9 +14,9 @@
 
 ---
 
-## 0. 目前狀況（12/17）
+## 0. 目前狀況（12/19）
 
-- **最好的模型**：ACT `act_r123b` 200k **46/50（92%）** 和 DP `dp_r12ft` **45/50（90%）**，差距在誤差內。`dp_r12ft` = `dp_r12`（35/50）再用 r123b fine-tune 30k 步（lr 1e-5）；從頭訓練的 `dp_r123b` 只有 34–38/50。
+- **最好的模型**：ACT `act_r123b` 200k（TE 0.01）在 seed 42、43、44 各跑 50 次，成功 46、47、45 次，合計 **138/150（92%）**。同三個 seed 的 DP `dp_r12ft` 為 45、39、42，合計 **126/150（84%）**。單看 seed 42 只差 1 次。
 - **重要發現**：同一個 checkpoint、同一個 seed 跑兩次，50 次裡有 20 次結果不同（34 → 38）。一次 50 回合的成功率大約有 ±4 的誤差，比較模型時要記得。
 - **DP 200k（實驗 A2）完成**：`dp_r123b_200k` 從頭訓練 200k 步 **42/50**（100k 是 34/50），和 fine-tune 的 `dp_r12ft` 45/50 在誤差內：訓練夠久就能同時學會近端和遠端，fine-tune 只要 30k 步。
 - **其他進度**：`dp_r12ft` 三個 seed（42/43/44）45、39、42，平均 **42/50（84%）**；Victor 的 ACT：`act_r12`（r12）29/50，`act_r123b`（r123b）100k 步 39/50、200k 步 **46/50**（都開 temporal ensembling）；Kevin 的 GR00T：`groot_r12` 已訓練完並上傳（[`kkyucheng/groot_r12`](https://huggingface.co/kkyucheng/groot_r12) @ `0769cdf`），rollout **14/50**；`groot_r123b`（r123b）也已上傳（[`kkyucheng/groot_r123b`](https://huggingface.co/kkyucheng/groot_r123b) @ `36c6a2c`），12k 步 20/50、9k 步 **39/50**；`groot_r12_frozen`（凍結動作頭，[`kkyucheng/groot_r12_frozen`](https://huggingface.co/kkyucheng/groot_r12_frozen) @ `768d4ac`）**32/50**；`groot_r12ft`（`groot_r12` 用 r123b 再練 6k 步，lr 1e-5，[`kkyucheng/groot_r12ft`](https://huggingface.co/kkyucheng/groot_r12ft) @ `71b0d6a`）**40/50**；`groot_r123b_frozen`（r123b，凍結動作頭，[`kkyucheng/groot_r123b_frozen`](https://huggingface.co/kkyucheng/groot_r123b_frozen) @ `a321b98`）9k 步 32/50，其他 checkpoint 待跑；中間 checkpoint 在各 repo 的 `step-*` 分支，版本見 `experiments/log.md`。
@@ -34,6 +34,7 @@
 | Pipeline & compute | Qian（gpu01） | 收資料、容器、Hugging Face 上傳 | §2 Data Collection | 🟡 |
 | Policy A：Diffusion Policy | Qian | 三輪訓練、fine-tune、W&B loss curve | §3 Policy Training | 🟡 |
 | Policy B：ACT | **Victor** | 訓練 ACT，用同樣的評測跑 50 次，和 DP 比較 | §3 / §4 比較 | 🟡 |
+| ACT 多 seed 評測 | Cody | 重跑 200k、比較 temporal ensembling（TE）係數、分析失敗位置 | §4 Policy Results | ✅ |
 | Policy C：GR00T | **Kevin** | 訓練 GR00T，用同樣的評測跑 50 次，和 DP 比較 | §3 / §4 比較 | 🟡 |
 | Data verification | **Jerry** | 對 r12、r3 跑 verify、產生覆蓋率圖 | §4 Data Quality | 🟡 |
 | Evaluation & failure analysis | Kai | compare 報告、看失敗影片分類、截圖 | §4 Policy Results | ✅ |
@@ -57,7 +58,7 @@
 | 6 | LeRobot 資料集視覺化截圖 | §2 | 待認領 | ⬜ | 照 `docs/lerobot_dataset_visualizer.md`，公開資料集可以直接在網頁上看 |
 | 7 | W&B loss curve 截圖（每個模型） | §4 Policy Results | 各模型負責人 | ⬜ | W&B project `group8_cup_stacking` |
 | 8 | 最好的 checkpoint 上傳 HF（報告必附） | §7 | Qian | ✅ | DP：[`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) @ `fa33502`（45/50）。ACT 目前最好的已上傳：[`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`（200k，temporal ensembling 46/50） |
-| 9 | 最後的模型多跑幾個 seed（例如 42、43、44）取平均 | §4 | Qian | 🟡 | 因為單次 50 回合誤差約 ±4。`dp_r12ft` 完成：45、39、42，平均 42/50（84%）；`dp_r123b_200k`（seed 42：42/50）和 ACT 還沒跑 seed 43、44 |
+| 9 | 最後的模型多跑幾個 seed（例如 42、43、44）取平均 | §4 | Qian（DP）、Cody（ACT） | 🟡 | `dp_r12ft` 84%、`act_r123b` 200k 92% 已完成；`dp_r123b_200k`（seed 42：42/50）還缺 seed 43、44 |
 | 10 | 報告初稿 §1 任務、§2 資料、§5 討論；投影片 | 全篇 | 待認領 | ⬜ | 大綱與檢查清單在 `report/outline.md`；數字都在 `experiments/log.md` |
 | 11 | 每個人寫自己的部分 + 貢獻比例 | §6 | 全員 | ⬜ | 12/20 前 |
 
@@ -191,6 +192,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 
 | 日期 | 誰 | 做了什麼 | 結果 / 連結 |
 |---|---|---|---|
+| 12/19 | Cody | 在 L40S 重跑 Victor 的 `act_r123b` 200k，補 seed 43、44，測 3 個 TE 係數 | **46、47、45/50（平均 92%）**；seed 42 三種係數都失敗在同 4 回合，沿用 0.01。見 [實驗紀錄](experiments/log.md#act-200k-multi-seed-evaluation-and-te-sweep-1219-cody) |
 | 12/19 | Kevin | GR00T 五個模型都訓練完並上傳；rollout（seed 42、50 次，vmrl-robot） | `groot_r12` 14/50、`groot_r12_frozen` 32/50、`groot_r12ft` **40/50**、`groot_r123b` 12k 步 20/50、9k 步 39/50、`groot_r123b_frozen` 9k 步 32/50；其他 checkpoint 待跑；細節見 `experiments/log.md` |
 | 12/17 | kai | 開環測試、compare、失敗影片分類|結論 H2（訓練不足），dp_r123b 近端失敗多是夾起後停在空中不放下；見 [`analysis/README.md`](analysis/README.md)  |
 | 12/17 | Kevin | GR00T N1.5 `groot_r123b`（r123b，12k 步，batch 32，DGX Spark）訓練完並上傳；`groot_r12_frozen`（凍結動作頭）開始訓練 | loss 0.48 → 0.005；HF [`kkyucheng/groot_r123b`](https://huggingface.co/kkyucheng/groot_r123b) @ `36c6a2c`；rollout 待跑；細節見 `experiments/log.md` |
