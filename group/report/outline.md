@@ -4,6 +4,10 @@ Single English PDF, ≤ 15 pages incl. references/appendices. Submit `<group-id>
 `report.pdf` (+ `video.mp4` if required) at the zip root, no enclosing folder.
 Entry Level: skip items marked (Advanced).
 
+[Final ACT R5 text, figure and pinned resources](act_r5.md) for §§2–5 and 7.
+Use seed 42 for the model comparison and seeds 48–52 for generalization.
+The R5 loss plot uses local training logs. W&B was disabled for these runs.
+
 ## 1. Task Description
 - [ ] The chosen task, its objects, task texts, success term, episode length.
 

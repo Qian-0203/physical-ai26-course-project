@@ -35,6 +35,8 @@
 | `act_r123b` 200k TE 係數 | 只改 `temporal_ensemble_coeff`，固定 `n_action_steps=1` | 否 | Cody | L40S | ✅ | 0.005、0.01、0.02 都是 **46/50** | 逐回合成敗相同，保留 0.01。見 [log.md](log.md#act-200k-multi-seed-evaluation-and-te-sweep-1219-cody) |
 | `act_r123b` 200k 續訓對照 | r123b，lr 1e-6，5k 步 | 是 | Cody | L40S | ✅ | 46/50 | seed 43、44、45 各 46、44、49/50。見 [log.md](log.md#act-r4-pilot-1220-cody) |
 | `act_r123b` 200k R4 小規模微調 | 和續訓對照相比只多 9 筆近端長距離示範 | 是 | Cody | L40S | ✅ | **47/50** | seed 43、44、45 各 47、47、49/50。見 [log.md](log.md#act-r4-pilot-1220-cody) |
+| R4 續訓對照 D | R4 原 547 筆，lr 1e-6，再練 5k 步 | 是 | Cody | L40S | ✅ | 48/50 | 五組 238/250。[紀錄](log.md#act-r5-final-model-1220-cody) |
+| **R5 最終模型 E** | 和 D 相比只多 20 筆分區示範 | 是 | Cody | L40S | ✅ | **49/50** | 五組 245/250，凍結後新五組 243/250。[HF](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d) @ `53eac18` · [重現](../r5/README.md) |
 
 想試表上沒有的設定，自己加一列再開始。
 

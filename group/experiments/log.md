@@ -24,6 +24,8 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 | 3 (GR00T frozen) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | GR00T N1.5, as `groot_r123b` but action head frozen (`--policy.tune_diffusion_model=false`, projector only) (`groot_r123b_frozen`) | `kkyucheng/groot_r123b_frozen` @ `a321b98` (public) | 42 / 50 | 9k (`step-9000`): 32/50 (64%); 3k, 6k, 12k pending | | |
 | 3 (SmolVLA) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | SmolVLA from `lerobot/smolvla_base` (lerobot 0.4.4), 30k steps, batch 64, lr 1e-4 (cosine), chunk 50, action expert only (`smolvla_r123b`) | local, kept by Jerry (not uploaded) | 42 / 50 | **32/50 (64%)**; seeds 43, 44: 36/50, 37/50 (mean 70%) | Compare not run; same layouts as `dp_r12ft` (all in dist). Far edge 7/11, middle 6/11, near 19/28 | Continue training with float32 weights (`smolvla_r123b_f32`) |
 | 3 (SmolVLA f32) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | Start from `smolvla_r123b` (30k), +30k steps with trainable weights in float32 (bf16 autocast), lr restart 1e-4 (cosine), batch 64 (`smolvla_r123b_f32`); evaluated at 15k and 30k | local, kept by Jerry (not uploaded) | 42 / 50 | 15k: **35/50 (70%)**; seeds 43, 44: 37/50, 44/50 (mean 77%). 30k: 29/50; seeds 43, 44: 31/50, 37/50 (mean 65%) | Compare not run; same layouts. 15k: far edge 7/11, middle 7/11, near 21/28. 30k: far edge 2/11, middle 6/11, near 21/28 | |
+| 4 (ACT) | `Qian0203/cup_stacking_r123b` @ `8d7522b` + `PiXelManKao/cup_stacking_r4` @ `98d9251` | 9 / 0 / 0 new, 547 total | 904 | Saved starts and final poses checked | ACT 200k + 5k, lr 1e-6, TE 0.01 | `PiXelManKao/act_r123b_r4` @ `690a2c0` | 42 / 50 | 47/50 | Formal compare pending | Refine near-side long transfers |
+| 5 (ACT) | Round 4 mix + `PiXelManKao/cup_stacking_r5` @ `8eb4153` | 20 / 0 / 0 new, 567 total | 905 | Saved starts and final poses checked, full spec verification pending | R4 + 5k, lr 1e-6, TE 0.01 | `PiXelManKao/act_r123b_r5` @ `53eac18` | 42 / 50 | **49/50 (98%)** | Formal compare pending. Target 1/2, other 48/48 | **Final model** after [450 further episodes](#act-r5-final-model-1220-cody) |
 
 ## Data collection notes (before iteration 1)
 
@@ -295,6 +297,80 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
   four rollout logs. C also includes A's logs in `baseline/`. No optimizer state or W&B run.
   Model SHA-256 prefixes for B and C are `94617600bbbb` and `75f7cb39f3f5`.
   [Distribution analysis and reproduction](../r4/README.md).
+
+### ACT R5 final model (12/20, Cody)
+
+**Selected E, step 5,000.** The team comparison uses seed 42, 50 episodes and four
+environments with `eval/cup_stacking_eval.py`. Each horizontal offset must be at most
+2 cm and the blue cup must be 8–10 cm higher within 20 simulated seconds.
+The controller queries ACT every step with chunk 100 and TE 0.01. Same L40S, course
+revision `133a3d3`, Isaac Sim 5.1.0 and LeRobot 0.4.4 as the R4 pilot.
+
+- **Collection.** Eight of ten R4 failures on 42–45 involved near-side long transfers
+  (blue y < 6.50 m and initial xy gap > 32.2731 cm, the r123b near-side maximum).
+  We sampled four distance/direction ranges independently of the evaluation coordinates.
+  The adaptive state machine retained 3, 4, 8 and 5 of eight trials per range (seed 905).
+  All 20 saved starts were distinct, with gaps of 32.77–37.96 cm. Final poses passed the
+  per-axis and height checks. The two cameras each recorded 13,899 frames at 60 Hz.
+- **Training.** C is the R4 checkpoint @ `690a2c0`. D continued on 538 + 9 episodes.
+  E added the 20 R5 demos (567 episodes, 347,556 frames). Both started from C with fresh
+  AdamW, weight decay 1e-4, lr 1e-6 including backbone, batch 8, six workers, seed 1000,
+  5,000 updates and no intermediate selection. Training used 100 action steps.
+  [Loss logs and controls](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d/training)
+  were recorded locally with W&B disabled.
+
+| Seed / 50 | C R4 | D continued | E R5 | E failed ID (zero-based) |
+|---|---:|---:|---:|---:|
+| **42** | 47 | 48 | **49** | 44 |
+| 43 | 47 | 48 | 49 | 40 |
+| 44 | 47 | 47 | 49 | 16 |
+| 46 | 48 | 48 | 49 | 46 |
+| 47 | 48 | 47 | 49 | 26 |
+| Total | 237/250 | 238/250 | **245/250** | |
+
+- **Pairing.** Positions, lighting and instructions match across C/D/E. We reused C on
+  42–44 and reserved 46–47 for new scenes (96/100, 95/100, 98/100). Seed 45 informed the
+  R4 diagnosis. On the target subset C/D/E scored 10/21, 10/21 and **17/21**. Elsewhere
+  they scored 227/229, 228/229 and 228/229. E recovered nine C failures and lost one C
+  success (two-sided exact McNemar p = 0.0215). Against D the counts were +8/−1
+  (p = 0.0391). These exploratory comparisons include familiar scenes, one training seed
+  and no multiplicity adjustment. On 46–47 alone p = 0.50 and 0.25 respectively.
+- **Diagnostics.** After dropped-frame warnings, C-46 repeated identically. On a partial
+  D-44 repeat, ID 16 flipped from success to failure. All four affected D-47 episodes
+  succeeded, with no repeat. Keep the original complete runs and exclude all 70 diagnostic
+  episodes. E had no such warnings. [Matched JSONL and paired.csv](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d/validation/comparison).
+
+#### Frozen checkpoint validation
+
+| Seed | Final run(s) / 50 | Failed IDs in each run | Purpose |
+|---|---:|---|---|
+| 42 | 49, 49 | 44 | Repeat |
+| 46 | 49, 49 | 46 | Repeat |
+| 48 | 48 | 32, 37 | Fresh |
+| 49 | 48 | 12, 38 | Fresh |
+| 50 | 50 | None | Fresh |
+| 51 | 49 | 15 | Fresh |
+| 52 | 48 | 18, 31 | Fresh |
+
+- **Generalization.** Fresh seeds scored **243/250 (97.2%)**, Wilson 95% interval
+  94.33–98.64% assuming independent episodes. Target 12/17, other 231/233.
+  Only E ran on these seeds. No comparison to C or D is available here.
+- **Repeatability.** The 200 repeats scored 196/200. All binary outcomes matched the
+  original runs, though completion steps varied. All three internal criteria passed
+  (fresh mean ≥95%, every run ≥90%, three-run spread ≤2 successes on each repeated seed).
+  The nine final runs gave **439/450** across 350 layouts. Using only the first run per seed
+  across both phases gives **488/500 (97.6%)** across 500 distinct layouts.
+- **Timing.** The nine sequential jobs spanned 2 h 05 min 19 s including startup and gaps.
+  Successful episodes averaged 9.08 simulated seconds (p95 10.25, max 10.98).
+  All 11 failures reached step 1,200. Over 75,409 batch calls, CUDA events around
+  `select_action` averaged 18.62 ms (p95 19.61). Synchronized policy time including
+  preprocessing and device transfer averaged 52.18 ms (p95 60.12, max 1,139.57).
+  This excludes the simulator step and exceeds the 16.67 ms budget for real-time 60 Hz.
+- **Release.** [R5 supplement](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r5/tree/8eb4153f51fe3f738b7a759b5b99567d3625fa4a) @ `8eb4153`,
+  [E and training config](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d) @ `53eac18`,
+  [timings, JSONL archive and summary](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d/validation).
+  D is a local control (weight SHA-256 `e7244953a9777546efbca36d165540579a60a4cf1573e4e59a0bdc5d8d810177`).
+  [Reproduction](../r5/README.md) · [Report and figure](../report/act_r5.md).
 
 ## DP fine-tune results (12/17)
 
