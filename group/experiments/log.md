@@ -254,6 +254,48 @@ y 6.453-6.483; light 4513-5500 / 5303-5883 K. About 2.3 min per round of 4 envs 
 - One discarded-frame warning from the synthetic data plugin during the seed 42 baseline
   (episodes 12–15, all succeeded). All five logs contain 50 complete episode records.
 
+### ACT R4 pilot (12/20, Cody)
+
+- **Motivation.** Of 538 r123b demonstrations, 289 start near the robot (blue y < 6.50 m).
+  Their largest initial xy cup separation is 32.2731 cm. On seeds 42–44, ACT succeeded on
+  71/71 near layouts inside this range and 1/11 beyond it. Those 11 account for 10/12 failures.
+  All have the pink cup farther along y. Distance and direction are confounded, and the split
+  was chosen after inspecting failures. DP R12 FT solved 9/11 on the same layouts.
+- **Collection.** Sampled new layouts with seed 904, blue y < 6.50 m, pink y > blue y and
+  33–37 cm separation. Kept the original lighting ranges and enabled adaptive phases for collection.
+  9/20 attempts succeeded (6,189 frames, 60 fps). All nine saved starts were in the target region
+  (33.02–36.06 cm), and each final frame met the official xy and height tolerances.
+- **Control.** A is Victor's `Bing-lin/act_r123b` @ `29f6f1f` (200k). B and C start from A with
+  fresh optimizers, 5k steps each, batch 8, seed 1000, lr 1e-6 including the backbone. B uses
+  `Qian0203/cup_stacking_r123b` @ `8d7522b` (538 episodes). C adds the nine R4 demos
+  (547 episodes, 333,657 frames). Fixed stale metadata file pointers in a temporary merge view.
+  GlowsAI L40S, repo `133a3d3`, LeRobot 0.4.4, Isaac Sim 5.1.0. [Scripts](../r4/README.md).
+- **Evaluation.** Same official settings as above, TE 0.01. Reused A on 42–44 and ran the
+  remaining nine evaluations. Verified all 200 triplets by episode, object positions, lighting
+  and instruction. Seed 45 was held out from the ACT failure analysis.
+
+| Seed | A original | B continued | C with R4 | C failed IDs (zero-based) | Target A / B / C |
+|---|---:|---:|---:|---|---|
+| 42 | 46/50 | 46/50 | 47/50 | 3, 36, 44 | 0 / 0 / 0 of 2 |
+| 43 | 47/50 | 46/50 | 47/50 | 40, 46, 47 | 1 / 0 / 1 of 4 |
+| 44 | 45/50 | 44/50 | 47/50 | 19, 21, 28 | 0 / 0 / 2 of 5 |
+| 42–44 | 138/150 | 136/150 | **141/150** | | 1 / 0 / 3 of 11 |
+| 45 | 47/50 | 49/50 | 49/50 | 34 | 1 / 1 / 2 of 2 |
+
+- On 42–44, C recovered episode 38 on seed 42 (boundary) and 16 and 40 on seed 44 (target),
+  with no new failures vs A. Two-sided exact McNemar p = 0.25 vs A and 0.0625 vs B.
+  On 45, C recovered target episode 6 vs B but lost episode 34. Across all four seeds C
+  scored 190/200 vs 185/200 for both controls (six gains, one loss vs each, p = 0.125).
+  Keep C as a candidate. One training seed and two new target layouts give limited evidence
+  for a repeatable improvement over continuing training alone.
+- Hub releases (PiXelManKao): [R4 supplement](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r4/tree/98d9251532905dfabca7d3e5cc04ca92f1c2023a) @ `98d9251`,
+  [B](https://huggingface.co/PiXelManKao/act_r123b_control/tree/ebebd25ca7479dc2f594fdd009ce5e08c3b8157d) @ `ebebd25`,
+  [C](https://huggingface.co/PiXelManKao/act_r123b_r4/tree/690a2c089f627747fed71a8ebceef8734006b2ee) @ `690a2c0`.
+  Each checkpoint includes the training configuration, `config_te.json` for evaluation and
+  four rollout logs. C also includes A's logs in `baseline/`. No optimizer state or W&B run.
+  Model SHA-256 prefixes for B and C are `94617600bbbb` and `75f7cb39f3f5`.
+  [Distribution analysis and reproduction](../r4/README.md).
+
 ## DP fine-tune results (12/17)
 
 - `dp_r12ft`: start from `dp_r12` (last, 100k), train 30k more steps on `cup_stacking_r123b`, lr 1e-5

@@ -14,9 +14,9 @@
 
 ---
 
-## 0. 目前狀況（12/19）
+## 0. 目前狀況（12/20）
 
-- **最好的模型**：ACT `act_r123b` 200k（TE 0.01）在 seed 42、43、44 各跑 50 次，成功 46、47、45 次，合計 **138/150（92%）**。同三個 seed 的 DP `dp_r12ft` 為 45、39、42，合計 **126/150（84%）**。單看 seed 42 只差 1 次。
+- **三個 seed 最高分**：ACT [R4](r4/README.md)（TE 0.01）在 seed 42、43、44 各 **47/50，合計 141/150（94%）**。原版 `act_r123b` 200k 為 46、47、45，合計 138/150（92%），只續訓 5k 步為 136/150。新 seed 45 兩組微調同為 49/50。DP `dp_r12ft` 在 42–44 為 45、39、42，合計 126/150（84%）。
 - **重要發現**：同一個 checkpoint、同一個 seed 跑兩次，50 次裡有 20 次結果不同（34 → 38）。一次 50 回合的成功率大約有 ±4 的誤差，比較模型時要記得。
 - **DP 200k（實驗 A2）完成**：`dp_r123b_200k` 從頭訓練 200k 步 **42/50**（100k 是 34/50），和 fine-tune 的 `dp_r12ft` 45/50 在誤差內：訓練夠久就能同時學會近端和遠端，fine-tune 只要 30k 步。
 - **其他進度**：`dp_r12ft` 三個 seed（42/43/44）45、39、42，平均 **42/50（84%）**；Victor 的 ACT：`act_r12`（r12）29/50，`act_r123b`（r123b）100k 步 39/50、200k 步 **46/50**（都開 temporal ensembling）；Kevin 的 GR00T：`groot_r12` 已訓練完並上傳（[`kkyucheng/groot_r12`](https://huggingface.co/kkyucheng/groot_r12) @ `0769cdf`），rollout **14/50**；`groot_r123b`（r123b）也已上傳（[`kkyucheng/groot_r123b`](https://huggingface.co/kkyucheng/groot_r123b) @ `36c6a2c`），12k 步 20/50、9k 步 **39/50**；`groot_r12_frozen`（凍結動作頭，[`kkyucheng/groot_r12_frozen`](https://huggingface.co/kkyucheng/groot_r12_frozen) @ `768d4ac`）**32/50**；`groot_r12ft`（`groot_r12` 用 r123b 再練 6k 步，lr 1e-5，[`kkyucheng/groot_r12ft`](https://huggingface.co/kkyucheng/groot_r12ft) @ `71b0d6a`）**40/50**；`groot_r123b_frozen`（r123b，凍結動作頭，[`kkyucheng/groot_r123b_frozen`](https://huggingface.co/kkyucheng/groot_r123b_frozen) @ `a321b98`）9k 步 32/50，其他 checkpoint 待跑；中間 checkpoint 在各 repo 的 `step-*` 分支，版本見 `experiments/log.md`。
@@ -57,7 +57,7 @@
 | 5 | 看失敗影片、分類失敗原因、截圖 | §4 Policy Results | kai | ✅ | 影片（seed 42，前鏡頭 + 腕部鏡頭，檔名 `epNN_succeeded/failed.mp4`）在 HF，可直接在網頁播放：[dp_r123b](https://huggingface.co/Qian0203/dp_r123b/tree/main/rollout_videos/seed42)（38/50，先看兩次都失敗的 ep02、ep03、ep39、ep48）、[dp_r12ft](https://huggingface.co/Qian0203/dp_r12ft/tree/main/rollout_videos/seed42)（43/50，先看兩次都失敗的 ep20、ep26）、[dp_r12](https://huggingface.co/Qian0203/dp_r12/tree/main/rollout_videos/seed42)（34/50，兩次都失敗的有 12 個，例如 ep39、ep48）；同一次的 log 是 `rollouts/seed42_run2_video.jsonl`hover 5 支全在 dp_r123b 近端，dp_r12ft 為 0；見 analysis/README.md §6 |
 | 6 | LeRobot 資料集視覺化截圖 | §2 | 待認領 | ⬜ | 照 `docs/lerobot_dataset_visualizer.md`，公開資料集可以直接在網頁上看 |
 | 7 | W&B loss curve 截圖（每個模型） | §4 Policy Results | 各模型負責人 | ⬜ | W&B project `group8_cup_stacking` |
-| 8 | 最好的 checkpoint 上傳 HF（報告必附） | §7 | Qian | ✅ | DP：[`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) @ `fa33502`（45/50）。ACT 目前最好的已上傳：[`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`（200k，temporal ensembling 46/50） |
+| 8 | 最好的 checkpoint 上傳 HF（報告必附） | §7 | Qian | ✅ | DP：[`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) @ `fa33502`（45/50）。ACT：[`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`（200k，46/50），[`PiXelManKao/act_r123b_r4`](https://huggingface.co/PiXelManKao/act_r123b_r4) @ `690a2c0`（再微調 5k，47/50，兩者都用 TE 0.01） |
 | 9 | 最後的模型多跑幾個 seed（例如 42、43、44）取平均 | §4 | Qian（DP）、Cody（ACT） | 🟡 | `dp_r12ft` 84%、`act_r123b` 200k 92% 已完成；`dp_r123b_200k`（seed 42：42/50）還缺 seed 43、44 |
 | 10 | 報告初稿 §1 任務、§2 資料、§5 討論；投影片 | 全篇 | 待認領 | ⬜ | 大綱與檢查清單在 `report/outline.md`；數字都在 `experiments/log.md` |
 | 11 | 每個人寫自己的部分 + 貢獻比例 | §6 | 全員 | ⬜ | 12/20 前 |
@@ -75,6 +75,8 @@
 | 資料集 r12（369 筆） | [`Qian0203/cup_stacking_r12`](https://huggingface.co/datasets/Qian0203/cup_stacking_r12) @ `c151349` | 主要訓練資料，和 `dp_r12` 直接比較 |
 | 資料集 r123b（538 筆 = r12 + r3） | [`Qian0203/cup_stacking_r123b`](https://huggingface.co/datasets/Qian0203/cup_stacking_r123b) @ `8d7522b` | 多了藍杯遠端和暖光的資料 |
 | 資料集 r3（169 筆） | [`Qian0203/cup_stacking_r3`](https://huggingface.co/datasets/Qian0203/cup_stacking_r3) @ `8a0be84` | 只有遠端 + 暖光，自己合併時用 |
+| 資料集 R4（9 筆） | [`PiXelManKao/cup_stacking_r4`](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r4) @ `98d9251` | 近端長距離補充，與 r123b 合併共 547 筆。見 [分析與重現方式](r4/README.md) |
+| ACT R4 與續訓對照 | [R4](https://huggingface.co/PiXelManKao/act_r123b_r4) @ `690a2c0`、[對照](https://huggingface.co/PiXelManKao/act_r123b_control) @ `ebebd25` | 兩組皆從 `act_r123b` 200k 微調 5k。重現評測用 `config_te.json` |
 | 模型 `dp_r12`（基準，35/50） | [`Qian0203/dp_r12`](https://huggingface.co/Qian0203/dp_r12) @ `4c47d4d` | 比較基準；實驗 A1 直接拿來跑 |
 | 模型 `dp_r123b`（34–38/50） | [`Qian0203/dp_r123b`](https://huggingface.co/Qian0203/dp_r123b) @ `5c37e04` | 第三輪模型 |
 | 模型 `dp_r123b_200k`（42/50） | [`Qian0203/dp_r123b_200k`](https://huggingface.co/Qian0203/dp_r123b_200k) @ `848d3d7` | r123b 從頭訓練 200k 步（實驗 A2 的結果） |
@@ -192,6 +194,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 
 | 日期 | 誰 | 做了什麼 | 結果 / 連結 |
 |---|---|---|---|
+| 12/20 | Cody | ACT R4 小規模測試，收集近端長距離示範 9/20 筆，和只續訓 r123b 各跑 5k 步 | seed 42–44 各 **47/50，合計 141/150（94%）**，原模型 138、只續訓 136。新 seed 45 兩組微調都 49/50，先保留候選。見 [實驗紀錄](experiments/log.md#act-r4-pilot-1220-cody) |
 | 12/19 | Cody | 在 L40S 重跑 Victor 的 `act_r123b` 200k，補 seed 43、44，測 3 個 TE 係數 | **46、47、45/50（平均 92%）**；seed 42 三種係數都失敗在同 4 回合，沿用 0.01。見 [實驗紀錄](experiments/log.md#act-200k-multi-seed-evaluation-and-te-sweep-1219-cody) |
 | 12/19 | Kevin | GR00T 五個模型都訓練完並上傳；rollout（seed 42、50 次，vmrl-robot） | `groot_r12` 14/50、`groot_r12_frozen` 32/50、`groot_r12ft` **40/50**、`groot_r123b` 12k 步 20/50、9k 步 39/50、`groot_r123b_frozen` 9k 步 32/50；其他 checkpoint 待跑；細節見 `experiments/log.md` |
 | 12/17 | kai | 開環測試、compare、失敗影片分類|結論 H2（訓練不足），dp_r123b 近端失敗多是夾起後停在空中不放下；見 [`analysis/README.md`](analysis/README.md)  |

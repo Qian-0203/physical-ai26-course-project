@@ -33,6 +33,8 @@
 | `act_r12` 其他 seed | 評測時 `--seed=43`、`44`（TE） | 否 | 待認領 | | ⬜ | | |
 | `act_r123b` 200k 其他 seed | TE 0.01，補 seed 43、44 | 否 | Cody | L40S | ✅ | 重跑 **46/50** | seed 43、44：47/50、45/50；三組 **138/150**。HF `Bing-lin/act_r123b` @ `29f6f1f` |
 | `act_r123b` 200k TE 係數 | 只改 `temporal_ensemble_coeff`，固定 `n_action_steps=1` | 否 | Cody | L40S | ✅ | 0.005、0.01、0.02 都是 **46/50** | 逐回合成敗相同，保留 0.01。見 [log.md](log.md#act-200k-multi-seed-evaluation-and-te-sweep-1219-cody) |
+| `act_r123b` 200k 續訓對照 | r123b，lr 1e-6，5k 步 | 是 | Cody | L40S | ✅ | 46/50 | seed 43、44、45 各 46、44、49/50。見 [log.md](log.md#act-r4-pilot-1220-cody) |
+| `act_r123b` 200k R4 小規模微調 | 和續訓對照相比只多 9 筆近端長距離示範 | 是 | Cody | L40S | ✅ | **47/50** | seed 43、44、45 各 47、47、49/50。見 [log.md](log.md#act-r4-pilot-1220-cody) |
 
 想試表上沒有的設定，自己加一列再開始。
 
