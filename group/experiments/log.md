@@ -369,6 +369,7 @@ revision `133a3d3`, Isaac Sim 5.1.0 and LeRobot 0.4.4 as the R4 pilot.
   `select_action` averaged 18.62 ms (p95 19.61). Synchronized policy time including
   preprocessing and device transfer averaged 52.18 ms (p95 60.12, max 1,139.57).
   This excludes the simulator step and exceeds the 16.67 ms budget for real-time 60 Hz.
+  The evaluator uses a 20 s simulation timeout and does not score wall-clock latency.
 - **Release.** [R5 supplement](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r5/tree/8eb4153f51fe3f738b7a759b5b99567d3625fa4a) @ `8eb4153`,
   [E and training config](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634) @ `3bfe8df`,
   [timings, JSONL archive and summary](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634/validation).

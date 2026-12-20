@@ -101,7 +101,9 @@ checkpoint and do not add independent layouts.
 nine sequential runs took about 2 h 5 min. Across 75,409 batch calls, the mean CUDA event
 interval around action selection was 18.62 ms. The full synchronized policy call, including
 processing and transfer, averaged 52.18 ms (95th percentile 60.12 ms). These times exceed
-the 16.67 ms budget for real-time 60 Hz control.
+the 16.67 ms budget for real-time 60 Hz control. This limits real-time deployment.
+The [course evaluator](../../scripts/rollout.py#L745-L754) uses a [20-second simulation timeout](../../eval/cup_stacking_eval.py#L111)
+and imposes no wall-clock deadline on individual actions.
 
 ### Recorded policy rollout
 
