@@ -17,11 +17,11 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 | 3 (DP 200k) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Not verified | Diffusion Policy, 200k steps from scratch, batch 8, lr 1e-4 (`dp_r123b_200k`; stopped at 42k, resumed from the 40k checkpoint) | `Qian0203/dp_r123b_200k` @ `848d3d7` (public) | 42 / 50 | **42/50 (84%)** | far edge 8/11, middle 11/11, near 23/28 (100k: 5/11, 11/11, 18/28) | Seeds 43, 44 |
 | 3 (ACT) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (merged locally, data identical to HF) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | ACT, 200k steps (constant lr), batch 8, chunk 100 (`act_r123b`); evaluated at 100k and 200k | `Bing-lin/act_r123b` @ `29f6f1f` (public, step 200k) | 42 / 50 | 100k + temporal ensembling 39/50 (78%); **200k + temporal ensembling 46/50 (92%)** | far edge 11/11 (act_r12 TE 2/11), far corner 4/4 (0/4), blue x < 8.85 12/16 (5/16), near 19/28 (21/28). 200k: near 26/28, 7 flips to success and none to failure; 2 of the 4 failures are at blue x 8.80, outside the data | Confirmed on seeds 43 and 44 (below) |
 | 3 (ACT evaluation) | `Qian0203/cup_stacking_r123b` @ `8d7522b` | 538 / 0 / 0 | 3, 4, 5, 6, 8 | As above | ACT 200k, TE 0.01, no retraining | `Bing-lin/act_r123b` @ `29f6f1f` | 42, 43, 44 / 50 each | 46, 47, 45; **138/150 (92%)** | In/out comparison pending. Near 72/82, middle 32/34, far 34/34 | Keep TE 0.01. Check training coverage in the near-left region. |
-| 2b (GR00T) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | GR00T N1.5 (`nvidia/GR00T-N1.5-3B`, lerobot 0.4.4), 12k steps, batch 32, seed 42; projector + action head trained, LLM + vision frozen; bf16, chunk 50 (`groot_r12`) | `kkyucheng/groot_r12` @ `0769cdf` (public) | 42 / 50 | **14/50 (28%)** | | Compare with `dp_r12` / `act_r12` |
-| 3 (GR00T) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | GR00T N1.5, same settings as `groot_r12` (`groot_r123b`) | `kkyucheng/groot_r123b` @ `36c6a2c` (public) | 42 / 50 | 12k: 20/50 (40%); **9k (`step-9000`): 39/50 (78%)**; 3k, 6k pending | | |
+| 2b (GR00T) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | GR00T N1.5 (`nvidia/GR00T-N1.5-3B`, lerobot 0.4.4), 12k steps, batch 32, seed 42; projector + action head trained, LLM + vision frozen; bf16, chunk 50 (`groot_r12`) | `kkyucheng/groot_r12` @ `0769cdf` (public) | 42 / 50 | 3k: 8/50 (16%); 6k: 0/50 (0%); **9k (`step-9000`): 16/50 (32%)**; 12k: 14/50 (28%) | | Compare with `dp_r12` / `act_r12` |
+| 3 (GR00T) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | GR00T N1.5, same settings as `groot_r12` (`groot_r123b`) | `kkyucheng/groot_r123b` @ `36c6a2c` (public) | 42 / 50 | 3k: 15/50 (30%); 6k: 17/50 (34%); **9k (`step-9000`): 39/50 (78%)**; 12k: 20/50 (40%) | | |
 | 2b (GR00T frozen) | `Qian0203/cup_stacking_r12` @ `c151349` (public) | 369 / 0 / 0 | 3, 4 | As row 2b | GR00T N1.5, as `groot_r12` but action head frozen (`--policy.tune_diffusion_model=false`, projector only) (`groot_r12_frozen`) | `kkyucheng/groot_r12_frozen` @ `768d4ac` (public) | 42 / 50 | **32/50 (64%)** | | |
-| 3 (GR00T fine-tune) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | GR00T N1.5, start from `groot_r12` (12k, @ `0769cdf`), +6k steps, lr 1e-5 (cosine to 1e-6), batch 32, other settings as `groot_r12` (`groot_r12ft`) | `kkyucheng/groot_r12ft` @ `71b0d6a` (public) | 42 / 50 | **40/50 (80%)** | | |
-| 3 (GR00T frozen) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | GR00T N1.5, as `groot_r123b` but action head frozen (`--policy.tune_diffusion_model=false`, projector only) (`groot_r123b_frozen`) | `kkyucheng/groot_r123b_frozen` @ `a321b98` (public) | 42 / 50 | 9k (`step-9000`): 32/50 (64%); 3k, 6k, 12k pending | | |
+| 3 (GR00T fine-tune) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | GR00T N1.5, start from `groot_r12` (12k, @ `0769cdf`), +6k steps, lr 1e-5 (cosine to 1e-6), batch 32, other settings as `groot_r12` (`groot_r12ft`) | `kkyucheng/groot_r12ft` @ `71b0d6a` (public) | 42 / 50 | 2k: 29/50 (58%); 4k: 35/50 (70%); **6k: 40/50 (80%)** | | |
+| 3 (GR00T frozen) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | GR00T N1.5, as `groot_r123b` but action head frozen (`--policy.tune_diffusion_model=false`, projector only) (`groot_r123b_frozen`) | `kkyucheng/groot_r123b_frozen` @ `a321b98` (public) | 42 / 50 | 3k: 15/50 (30%); 6k: 5/50 (10%); **9k (`step-9000`): 32/50 (64%)**; 12k: 31/50 (62%). 9k with temporal ensembling: 35/50 (70%); 9k with action horizon 8: 30/50 (60%) | | |
 | 3 (SmolVLA) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | SmolVLA from `lerobot/smolvla_base` (lerobot 0.4.4), 30k steps, batch 64, lr 1e-4 (cosine), chunk 50, action expert only (`smolvla_r123b`) | local, kept by Jerry (not uploaded) | 42 / 50 | **32/50 (64%)**; seeds 43, 44: 36/50, 37/50 (mean 70%) | Compare not run; same layouts as `dp_r12ft` (all in dist). Far edge 7/11, middle 6/11, near 19/28 | Continue training with float32 weights (`smolvla_r123b_f32`) |
 | 3 (SmolVLA f32) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | Start from `smolvla_r123b` (30k), +30k steps with trainable weights in float32 (bf16 autocast), lr restart 1e-4 (cosine), batch 64 (`smolvla_r123b_f32`); evaluated at 15k and 30k | local, kept by Jerry (not uploaded) | 42 / 50 | 15k: **35/50 (70%)**; seeds 43, 44: 37/50, 44/50 (mean 77%). 30k: 29/50; seeds 43, 44: 31/50, 37/50 (mean 65%) | Compare not run; same layouts. 15k: far edge 7/11, middle 7/11, near 21/28. 30k: far edge 2/11, middle 6/11, near 21/28 | |
 | 4 (ACT) | `Qian0203/cup_stacking_r123b` @ `8d7522b` + `PiXelManKao/cup_stacking_r4` @ `98d9251` | 9 / 0 / 0 new, 547 total | 904 | [All three axes met](../data_verification/r5/verify_r4.txt) | ACT 200k + 5k, lr 1e-6, TE 0.01 | `PiXelManKao/act_r123b_r4` @ `690a2c0` | 42 / 50 | 47/50 | [47/50 in, no outside trials](../data_verification/r5/compare_r4.txt) | Refine near-side long transfers |
@@ -428,13 +428,13 @@ revision `133a3d3`, Isaac Sim 5.1.0 and LeRobot 0.4.4 as the R4 pilot.
   [`kkyucheng/groot_r12`](https://huggingface.co/kkyucheng/groot_r12) @ `0769cdf` (public).
   Intermediate checkpoints on branches of the same repo: `step-3000` @ `296929f`, `step-6000` @ `5850cd4`,
   `step-9000` @ `a1bddf4` (`main` = 12k @ `0769cdf`).
-- Rollout: 14/50 (seed 42). Download with `hf download kkyucheng/groot_r12 --repo-type model --local-dir checkpoints/groot_r12`
+- Rollout (seed 42): 3k 8/50, 6k 0/50, 9k 16/50, 12k 14/50. Download with `hf download kkyucheng/groot_r12 --repo-type model --local-dir checkpoints/groot_r12`
   and run `scripts/rollout.py` with `--policy_type lerobot-groot`, seed 42, 50 episodes.
 - `groot_r123b`: `Qian0203/cup_stacking_r123b` @ `8d7522b`, same settings as `groot_r12` (12,000 steps, batch 32,
   about 1.17 epochs of the 538 episodes), 12/17 11:03-21:41. Loss 0.48 (step 50) -> 0.022 (1k) -> 0.009 (6k)
   -> 0.005 (12k). W&B run [`tn2k6uh6`](https://wandb.ai/k22062515-national-tsing-hua-university/lerobot/runs/tn2k6uh6).
   12k checkpoint: [`kkyucheng/groot_r123b`](https://huggingface.co/kkyucheng/groot_r123b) @ `36c6a2c` (public).
-  Rollout (seed 42): 12k 20/50, 9k 39/50; 3k and 6k pending.
+  Rollout (seed 42): 3k 15/50, 6k 17/50, 9k 39/50, 12k 20/50.
   Intermediate checkpoints on branches of the same repo (`hf download kkyucheng/groot_r123b --revision step-3000 ...`):
   `step-3000` @ `d0a13ac`, `step-6000` @ `841ca89`, `step-9000` @ `a4872aa` (`main` = 12k @ `36c6a2c`).
 - `groot_r12_frozen`: r12, as `groot_r12` but `--policy.tune_diffusion_model=false` (518M trainable parameters instead
@@ -449,17 +449,31 @@ revision `133a3d3`, Isaac Sim 5.1.0 and LeRobot 0.4.4 as the R4 pilot.
   `kkyucheng/groot_r12ft` (public) when done, ETA 12/18 about 12:00.
   Done 12/18 ~12:00, final loss 0.004, W&B [`eadrwjm2`](https://wandb.ai/k22062515-national-tsing-hua-university/lerobot/runs/eadrwjm2):
   [`kkyucheng/groot_r12ft`](https://huggingface.co/kkyucheng/groot_r12ft) @ `71b0d6a` (public, step 6k); branches
-  `step-2000` @ `74a10b8`, `step-4000` @ `3fe9870`. Rollout (seed 42): 6k 40/50.
+  `step-2000` @ `74a10b8`, `step-4000` @ `3fe9870`. Rollout (seed 42): 2k 29/50,
+  4k 35/50, 6k 40/50.
 - `groot_r123b_frozen`: r123b @ `8d7522b`, as `groot_r123b` but `--policy.tune_diffusion_model=false` (518M trainable),
   12,000 steps, batch 32, seed 42. The first run (12/18 15:49, W&B `c4o9qau0`) was lost at about step 2,777 when the
   Spark was rebooted before the first checkpoint. Restarted from step 0 on 12/18 21:05 with `--save_freq=1000`,
   otherwise the same settings. Done 12/19 06:10, final loss 0.004, W&B
   [`bmetiw0s`](https://wandb.ai/k22062515-national-tsing-hua-university/lerobot/runs/bmetiw0s):
   [`kkyucheng/groot_r123b_frozen`](https://huggingface.co/kkyucheng/groot_r123b_frozen) @ `a321b98` (public, step 12k);
-  branches `step-3000` @ `f66126d`, `step-6000` @ `2580070`, `step-9000` @ `abb13e0`. Rollout (seed 42): 9k 32/50; 3k, 6k
-  and 12k pending.
+  branches `step-3000` @ `f66126d`, `step-6000` @ `2580070`, `step-9000` @ `abb13e0`. Rollout (seed 42): 3k 15/50,
+  6k 5/50, 9k 32/50, 12k 31/50. Inference settings on 9k (seed 42): temporal ensembling 35/50, action horizon 8 30/50,
+  against 32/50 with the default setting.
 - All GR00T rollouts: `eval/cup_stacking_eval.py`, seed 42, 50 episodes, `--policy_type lerobot-groot`, on
   vmrl-robot. One seed each, so the usual run-to-run spread (about +/-4 episodes) applies.
+- Full GR00T results (12/20), successes out of 50, seed 42:
+
+  | Model | 2k | 3k | 4k | 6k | 9k | 12k |
+  |---|---:|---:|---:|---:|---:|---:|
+  | `groot_r12` | | 8 | | 0 | **16** | 14 |
+  | `groot_r12_frozen` | | | | | | 32 |
+  | `groot_r12ft` | 29 | | 35 | **40** | | |
+  | `groot_r123b` | | 15 | | 17 | **39** | 20 |
+  | `groot_r123b_frozen` | | 15 | | 5 | **32** | 31 |
+
+  Success does not rise steadily with training steps except in `groot_r12ft`. The best step of each model was picked on
+  the same seed 42 that is reported, so those numbers may be optimistic.
 
 ## DP 200k results (12/18)
 
