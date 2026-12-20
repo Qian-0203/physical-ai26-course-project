@@ -81,7 +81,7 @@
 | 資料集 r3（169 筆） | [`Qian0203/cup_stacking_r3`](https://huggingface.co/datasets/Qian0203/cup_stacking_r3) @ `8a0be84` | 只有遠端 + 暖光，自己合併時用 |
 | 資料集 R4（9 筆） | [`PiXelManKao/cup_stacking_r4`](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r4) @ `98d9251` | 近端長距離補充，與 r123b 合併共 547 筆。見 [分析與重現方式](r4/README.md) |
 | 資料集 R5（20 筆） | [`PiXelManKao/cup_stacking_r5`](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r5/tree/8eb4153f51fe3f738b7a759b5b99567d3625fa4a) @ `8eb4153` | 近端長距離分四區補強，r123b + R4 + R5 共 567 筆 |
-| ACT 基準 | [act_r12](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1`、[act_r123b](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f` | 開 TE 後 seed 42 分別 29/50、46/50。後者為 200k，供 R4 微調 |
+| ACT 基準 | [act_r12](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1`、[act_r123b_100k](https://huggingface.co/Bing-lin/act_r123b_100k) @ `7f08195`、[act_r123b](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f` | 開 TE 後 seed 42 分別 29/50、39/50、46/50。act_r123b_100k 是同一次 200k 訓練在 100k 的 checkpoint；200k 供 R4 微調 |
 | ACT R4 與續訓對照 | [R4](https://huggingface.co/PiXelManKao/act_r123b_r4) @ `690a2c0`、[對照](https://huggingface.co/PiXelManKao/act_r123b_control) @ `ebebd25` | 兩組皆從 `act_r123b` 200k 微調 5k。重現評測用 `config_te.json` |
 | **最終 ACT R5** | [`PiXelManKao/act_r123b_r5`](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634) @ `3bfe8df` | R4 再微調 5k。預設 `config.json` 已開 TE 0.01，含訓練參數與[評測紀錄](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634/validation) |
 | 模型 `dp_r12`（基準，35/50） | [`Qian0203/dp_r12`](https://huggingface.co/Qian0203/dp_r12) @ `4c47d4d` | 比較基準；實驗 A1 直接拿來跑 |
