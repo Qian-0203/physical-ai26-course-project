@@ -24,8 +24,8 @@ Exact commands with timestamps and git commit are appended to `commands.log` by 
 | 3 (GR00T frozen) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | GR00T N1.5, as `groot_r123b` but action head frozen (`--policy.tune_diffusion_model=false`, projector only) (`groot_r123b_frozen`) | `kkyucheng/groot_r123b_frozen` @ `a321b98` (public) | 42 / 50 | 9k (`step-9000`): 32/50 (64%); 3k, 6k, 12k pending | | |
 | 3 (SmolVLA) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | SmolVLA from `lerobot/smolvla_base` (lerobot 0.4.4), 30k steps, batch 64, lr 1e-4 (cosine), chunk 50, action expert only (`smolvla_r123b`) | local, kept by Jerry (not uploaded) | 42 / 50 | **32/50 (64%)**; seeds 43, 44: 36/50, 37/50 (mean 70%) | Compare not run; same layouts as `dp_r12ft` (all in dist). Far edge 7/11, middle 6/11, near 19/28 | Continue training with float32 weights (`smolvla_r123b_f32`) |
 | 3 (SmolVLA f32) | `Qian0203/cup_stacking_r123b` @ `8d7522b` (public) | 538 / 0 / 0 | 3, 4, 5, 6, 8 | Yes: r123b pose 16/16 + 16/16, light 9/9, refs met | Start from `smolvla_r123b` (30k), +30k steps with trainable weights in float32 (bf16 autocast), lr restart 1e-4 (cosine), batch 64 (`smolvla_r123b_f32`); evaluated at 15k and 30k | local, kept by Jerry (not uploaded) | 42 / 50 | 15k: **35/50 (70%)**; seeds 43, 44: 37/50, 44/50 (mean 77%). 30k: 29/50; seeds 43, 44: 31/50, 37/50 (mean 65%) | Compare not run; same layouts. 15k: far edge 7/11, middle 7/11, near 21/28. 30k: far edge 2/11, middle 6/11, near 21/28 | |
-| 4 (ACT) | `Qian0203/cup_stacking_r123b` @ `8d7522b` + `PiXelManKao/cup_stacking_r4` @ `98d9251` | 9 / 0 / 0 new, 547 total | 904 | Saved starts and final poses checked | ACT 200k + 5k, lr 1e-6, TE 0.01 | `PiXelManKao/act_r123b_r4` @ `690a2c0` | 42 / 50 | 47/50 | Formal compare pending | Refine near-side long transfers |
-| 5 (ACT) | Round 4 mix + `PiXelManKao/cup_stacking_r5` @ `8eb4153` | 20 / 0 / 0 new, 567 total | 905 | Saved starts and final poses checked, full spec verification pending | R4 + 5k, lr 1e-6, TE 0.01 | `PiXelManKao/act_r123b_r5` @ `53eac18` | 42 / 50 | **49/50 (98%)** | Formal compare pending. Target 1/2, other 48/48 | **Final model** after [450 further episodes](#act-r5-final-model-1220-cody) |
+| 4 (ACT) | `Qian0203/cup_stacking_r123b` @ `8d7522b` + `PiXelManKao/cup_stacking_r4` @ `98d9251` | 9 / 0 / 0 new, 547 total | 904 | [All three axes met](../data_verification/r5/verify_r4.txt) | ACT 200k + 5k, lr 1e-6, TE 0.01 | `PiXelManKao/act_r123b_r4` @ `690a2c0` | 42 / 50 | 47/50 | [47/50 in, no outside trials](../data_verification/r5/compare_r4.txt) | Refine near-side long transfers |
+| 5 (ACT) | Round 4 mix + `PiXelManKao/cup_stacking_r5` @ `8eb4153` | 20 / 0 / 0 new, 567 total | 905 | [All three axes met](../data_verification/r5/verify_r5.txt) | R4 + 5k, lr 1e-6, TE 0.01 | `PiXelManKao/act_r123b_r5` @ `3bfe8df` | 42 / 50 | **49/50 (98%)** | [49/50 in, no outside trials](../data_verification/r5/compare_r5.txt). Target 1/2, other 48/48 | **Final model** after [450 further episodes](#act-r5-final-model-1220-cody) |
 
 ## Data collection notes (before iteration 1)
 
@@ -316,7 +316,7 @@ revision `133a3d3`, Isaac Sim 5.1.0 and LeRobot 0.4.4 as the R4 pilot.
   E added the 20 R5 demos (567 episodes, 347,556 frames). Both started from C with fresh
   AdamW, weight decay 1e-4, lr 1e-6 including backbone, batch 8, six workers, seed 1000,
   5,000 updates and no intermediate selection. Training used 100 action steps.
-  [Loss logs and controls](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d/training)
+  [Loss logs and controls](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634/training)
   were recorded locally with W&B disabled.
 
 | Seed / 50 | C R4 | D continued | E R5 | E failed ID (zero-based) |
@@ -338,7 +338,7 @@ revision `133a3d3`, Isaac Sim 5.1.0 and LeRobot 0.4.4 as the R4 pilot.
 - **Diagnostics.** After dropped-frame warnings, C-46 repeated identically. On a partial
   D-44 repeat, ID 16 flipped from success to failure. All four affected D-47 episodes
   succeeded, with no repeat. Keep the original complete runs and exclude all 70 diagnostic
-  episodes. E had no such warnings. [Matched JSONL and paired.csv](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d/validation/comparison).
+  episodes. E had no such warnings. [Matched JSONL and paired.csv](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634/validation/comparison).
 
 #### Frozen checkpoint validation
 
@@ -348,10 +348,13 @@ revision `133a3d3`, Isaac Sim 5.1.0 and LeRobot 0.4.4 as the R4 pilot.
 | 46 | 49, 49 | 46 | Repeat |
 | 48 | 48 | 32, 37 | Fresh |
 | 49 | 48 | 12, 38 | Fresh |
-| 50 | 50 | None | Fresh |
+| **50** | **50 (100%)** | None | Fresh |
 | 51 | 49 | 15 | Fresh |
 | 52 | 48 | 18, 31 | Fresh |
 
+- **Seed accounting.** Seed 50 was the only perfect first run. Seeds 51 and 52 added
+  97/100. The [course comparison](../data_verification/r5/compare_r5.txt) places all 500
+  first-run layouts within the three specified axes. No outside-coverage rate is estimable.
 - **Generalization.** Fresh seeds scored **243/250 (97.2%)**, Wilson 95% interval
   94.33–98.64% assuming independent episodes. Target 12/17, other 231/233.
   Only E ran on these seeds. No comparison to C or D is available here.
@@ -367,10 +370,28 @@ revision `133a3d3`, Isaac Sim 5.1.0 and LeRobot 0.4.4 as the R4 pilot.
   preprocessing and device transfer averaged 52.18 ms (p95 60.12, max 1,139.57).
   This excludes the simulator step and exceeds the 16.67 ms budget for real-time 60 Hz.
 - **Release.** [R5 supplement](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r5/tree/8eb4153f51fe3f738b7a759b5b99567d3625fa4a) @ `8eb4153`,
-  [E and training config](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d) @ `53eac18`,
-  [timings, JSONL archive and summary](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d/validation).
+  [E and training config](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634) @ `3bfe8df`,
+  [timings, JSONL archive and summary](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634/validation).
   D is a local control (weight SHA-256 `e7244953a9777546efbca36d165540579a60a4cf1573e4e59a0bdc5d8d810177`).
   [Reproduction](../r5/README.md) · [Report and figure](../report/act_r5.md).
+
+#### R5 supplementary recording and coverage audit (12/20, Cody)
+
+- Team recording protocol, seed 42, four environments, 50 episodes, 15 fps side-by-side
+  front and wrist views. The recorder stops collecting frames for each environment at
+  first termination. We decoded all 6,851 frames from [50 clips](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634/rollout_videos/seed42) and checked
+  the 50 [recorded outcomes](https://huggingface.co/PiXelManKao/act_r123b_r5/blob/3bfe8df46724ec21f748ff078a73d4add1660634/rollouts/seed42_video.jsonl) against the original run.
+- **50/50 in the video run**, 889.14 s including startup. Same initial conditions and
+  instructions, one flip from failure to success (episode 44). It failed in all three
+  earlier seed 42 evaluations. No recorded failures. This supplemental run is excluded
+  from 439/450 and 488/500. [Screenshots](../report/act_r5_rollout.png).
+- The [first-run index](https://huggingface.co/PiXelManKao/act_r123b_r5/blob/3bfe8df46724ec21f748ff078a73d4add1660634/rollouts/first_runs.csv) gives 49, 49, 49, 49, 49, 48, 48, **50**, 49, 48 in
+  seed order (42–44, 46–52). The HF model revision `3bfe8df` adds records and figures
+  to `53eac18` with identical weights, processors and inference config.
+- Both merged datasets passed the three course coverage checks. [R4](../data_verification/r5/compare_r4.txt)
+  had 190/200 covered successes on seeds 42–45. [R5](../data_verification/r5/compare_r5.txt)
+  had 488/500 on ten first runs. Neither sample includes trials outside coverage.
+  Compare policies only on matched seeds, as in the table above.
 
 ## DP fine-tune results (12/17)
 

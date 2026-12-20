@@ -1,12 +1,17 @@
 # Report outline (PDF §6.4)
 
 Single English PDF, ≤ 15 pages incl. references/appendices. Submit `<group-id>_cp.zip` with
-`report.pdf` (+ `video.mp4` if required) at the zip root, no enclosing folder.
+`report.pdf` (+ `video.mp4` only if the institution requires a presentation video) at the zip root, no enclosing folder.
+Course §6.4 (p. 20) requires policy rollout screenshots and training loss figures.
+The team also requests W&B screenshots. The presentation video is a separate item (§7, p. 21).
 Entry Level: skip items marked (Advanced).
 
 [Final ACT R5 text, figure and pinned resources](act_r5.md) for §§2–5 and 7.
 Use seed 42 for the model comparison and seeds 48–52 for generalization.
-The R5 loss plot uses local training logs. W&B was disabled for these runs.
+The R5 loss plot uses local training logs. W&B was disabled during training.
+R5 assets include the [LeRobot viewer](act_r5_demo_end.jpg), [action traces](act_r5_demo_signals.jpg),
+[coverage results](../data_verification/r5/verify_r5.txt), [failure cases](act_r5_failures.pdf)
+and [rollout screenshots](act_r5_rollout.png).
 
 ## 1. Task Description
 - [ ] The chosen task, its objects, task texts, success term, episode length.

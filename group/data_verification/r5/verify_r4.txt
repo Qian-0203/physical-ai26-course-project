@@ -1,0 +1,55 @@
+Store   : stores/cup_stacking_r1234
+Spec    : object_pose  (my_specs/object_pose.ttl)
+Episodes: 547
+
+[blue_cup] x=8.800..9.000  y=6.380..6.580  covered 16/16 cells (>= 3 each)
+
+[pink_cup] x=9.000..9.200  y=6.380..6.580  covered 16/16 cells (>= 3 each)
+
+WARNING   Episode 164: initial position of 'blue_cup' at (9.004008, 6.468977) is outside the required area; it does not count toward coverage  [cup_stacking_r1234]
+WARNING   Episode 191: initial position of 'blue_cup' at (9.001955, 6.471893) is outside the required area; it does not count toward coverage  [cup_stacking_r1234]
+WARNING   Episode 207: initial position of 'blue_cup' at (9.00016, 6.470263) is outside the required area; it does not count toward coverage  [cup_stacking_r1234]
+WARNING   Episode 223: initial position of 'blue_cup' at (9.00231, 6.397048) is outside the required area; it does not count toward coverage  [cup_stacking_r1234]
+WARNING   Episode 223: initial position of 'pink_cup' at (9.149735, 6.581989) is outside the required area; it does not count toward coverage  [cup_stacking_r1234]
+WARNING   Episode 232: initial position of 'blue_cup' at (9.004572, 6.423708) is outside the required area; it does not count toward coverage  [cup_stacking_r1234]
+WARNING   Episode 281: initial position of 'blue_cup' at (9.000517, 6.520822) is outside the required area; it does not count toward coverage  [cup_stacking_r1234]
+WARNING   Episode 288: initial position of 'blue_cup' at (9.002674, 6.462977) is outside the required area; it does not count toward coverage  [cup_stacking_r1234]
+WARNING   Episode 303: initial position of 'pink_cup' at (9.2014, 6.493894) is outside the required area; it does not count toward coverage  [cup_stacking_r1234]
+WARNING   Episode 309: initial position of 'blue_cup' at (9.001966, 6.400748) is outside the required area; it does not count toward coverage  [cup_stacking_r1234]
+          ... and 15 more WARNING lines (all of them are in findings/*.ttl in the store)
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/cup_stacking_r1234
+Spec    : image_augmentation  (my_specs/image_augmentation.ttl)
+Episodes: 547
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K  covered 9/9 cells (>= 3 each)
+
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/cup_stacking_r1234
+Spec    : object_property  (my_specs/object_property.ttl)
+Episodes: 547
+
+[blue_cup] 2/2 references seen (episodes >= needed); color (0.255, 0.412, 0.882)
+  "blue cup" (name)              342 / 10
+  "blue object" (color)          205 / 10
+
+[pink_cup] 2/2 references seen (episodes >= needed); color (1, 0.078, 0.576)
+  "pink cup" (name)              342 / 10
+  "pink object" (color)          205 / 10
+
+
+RESULT: coverage spec met
+
+Findings written to stores/cup_stacking_r1234/findings/
+Figures written to stores/cup_stacking_r1234/figures/ (3):
+  stores/cup_stacking_r1234/figures/object_pose__blue_cup.png
+  stores/cup_stacking_r1234/figures/object_pose__pink_cup.png
+  stores/cup_stacking_r1234/figures/image_augmentation__rect_light.png

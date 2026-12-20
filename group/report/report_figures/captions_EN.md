@@ -2,7 +2,7 @@
 
 Insert each figure at 100 % (6.5 in wide). Use the PDF in LaTeX and the PNG in Word.
 
-**Figure 1 (fig1_success_rate).** Success rate over 50 rollouts, by policy and training data. Filled circles are the seed 42 evaluation. Hollow circles repeat the same checkpoint on the same 50 layouts, and diamonds use the layouts of seeds 43 and 44. Grey bars are 95% Wilson intervals for the first seed 42 run. "Rounds 1–2, then 1–3" starts from the rounds 1–2 checkpoint and trains 30k more steps on all three rounds. ACT has been evaluated on seed 42 only.
+**Figure 1 (fig1_success_rate).** Success rate over 50 rollouts, by policy and training data. Filled circles are the seed 42 evaluation. Hollow circles repeat the same checkpoint on the same 50 layouts, and diamonds use the layouts of seeds 43 and 44. Grey bars are 95% Wilson intervals for the first seed 42 run. "Rounds 1–2, then 1–3" starts from the rounds 1–2 checkpoint and trains 30k more steps on all three rounds. For ACT at 200k and after round 4, counts follow seeds 42, 43 and 44. Round 5 shows seed 42 first (49), its separate video rerun (50), then seeds 43 and 44 (49 each). Identical scores overlap. The [R5 report](../act_r5.md) covers all ten seeds, including the 50/50 first run on seed 50.
 
 **Figure 2 (fig2_coverage).** Demonstrations per cell after each collection round, counted at the first frame of each episode. Our specification requires at least three per cell, and orange cells fall short. Starts outside the required area are not counted (17 for the blue cup and 8 for the pink cup over all rounds). Lighting bin edges are rounded.
 

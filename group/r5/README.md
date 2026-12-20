@@ -1,17 +1,27 @@
 # ACT R5 分區補強與最終驗證（12/20，Cody）
 
-**採用 E 作為最終模型。** [權重與參數](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d) @ `53eac18` · [20 筆示範](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r5/tree/8eb4153f51fe3f738b7a759b5b99567d3625fa4a) @ `8eb4153` · [實驗紀錄](../experiments/log.md#act-r5-final-model-1220-cody) · [英文報告與圖](../report/act_r5.md)
+**採用 E 作為最終模型。** [權重與參數](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634) @ `3bfe8df` · [20 筆示範](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r5/tree/8eb4153f51fe3f738b7a759b5b99567d3625fa4a) @ `8eb4153` · [實驗紀錄](../experiments/log.md#act-r5-final-model-1220-cody) · [英文報告與圖](../report/act_r5.md)
 
 | 看什麼 | 樣本 | R5 成功回合 |
 |---|---|---:|
 | 團隊比較 | seed 42，R4 47/50、等步數續訓 48/50 | **49/50** |
 | 首輪配對 | 42、43、44、46、47，各 49/50 | 245/250 |
-| 泛化 | 凍結後首測 48–52，依序 48、48、50、49、48 | **243/250** |
+| 泛化 | 48、49 各 48/50，**50 滿分 50/50**，51 為 49/50，52 為 48/50 | **243/250** |
 | 穩定性 | 42、46 各重跑兩次，逐題成敗都與首跑一致 | 196/200 |
 | 最後 450 回合 | 泛化加穩定性，共 350 個不同起點 | 439/450 |
 | 十個 seed 各取首跑 | 首輪配對加泛化，共 500 個不同起點 | **488/500** |
+| [額外補錄](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634/rollout_videos/seed42) | seed 42，與正式首跑相比第 44 題轉為成功，影片不併入以上統計 | 50/50 |
 
 各列有重疊。最後 450 回合成功時平均 9.08 秒模擬時間，11 次失敗皆達 20 秒上限。L40S 同步產生動作每批平均 52.18 ms，p95 60.12 ms，未達即時 60 Hz。穩定性僅涵蓋固定權重和設定，沒有重訓多個 seed。
+
+### 十個 seed 的首跑
+
+| Seed | 42 | 43 | 44 | 46 | 47 | 48 | 49 | 50 | 51 | 52 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 成功回合（各 50） | 49 | 49 | 49 | 49 | 49 | 48 | 48 | **50** | 49 | 48 |
+| 近端長距離成功數 | 1/2 | 3/4 | 4/5 | 5/5 | 4/5 | 1/3 | 3/4 | 1/1 | 3/4 | 4/5 |
+
+[首跑明細](https://huggingface.co/PiXelManKao/act_r123b_r5/blob/3bfe8df46724ec21f748ff078a73d4add1660634/rollouts/first_runs.csv)的最高 100% 出現在 seed 50。該組只有 1 題近端長距離。51、52 合計 97/100，已計入泛化與十組首跑。seed 45 曾用於 R4 診斷。新 seed 都落在團隊三個指定軸的覆蓋範圍內，詳見[正式比較](../data_verification/r5/compare_r5.txt)。
 
 ## 為什麼再補資料
 
@@ -33,7 +43,7 @@ set -eo pipefail
 export PROJECT="$PWD"
 export WORK="$(mktemp -d)"
 export R5_MODEL="$WORK/model"
-export REV=53eac1805cdb8caaa15b92ad563e264ed4422a2d
+export REV=3bfe8df46724ec21f748ff078a73d4add1660634
 hf download PiXelManKao/act_r123b_r5 --revision "$REV" --local-dir "$R5_MODEL" \
     --include 'validation/*' 'training/*'
 cd "$R5_MODEL/validation/comparison"
@@ -64,6 +74,26 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py --policy_type=lerobot
     --policy_checkpoint_path="$R5_MODEL" --device=cuda --enable_cameras --headless \
     --seed=42 --eval_rounds=50 --num_envs 4
 ```
+
+### 補錄 seed 42（選用）
+
+評測截圖用一組 50 回合即可涵蓋操作過程。錄影使用團隊的 `make_video.py`，每四個模擬步保留一幀，前視與腕部並排，15 fps。每個環境首次終止後停止取幀。另存結果，不加入首跑、450 回合或計時統計。沿用上方環境變數，若只需錄影可以略過上方單獨評測。 本次從啟動到結束 14 分 49 秒，錄影版和正式首跑有一題不同，請分開引用。
+
+```bash
+mkdir "$WORK/video"
+cd "$WORK/video"
+bash "$PROJECT/group/r5/record.sh"
+```
+
+只需要已錄製的畫面與資料時可直接下載，不用再開模擬器。重畫截圖需 OpenCV、Matplotlib 與 Arial。
+
+```bash
+hf download PiXelManKao/act_r123b_r5 --revision "$REV" --local-dir "$R5_MODEL" \
+    --include 'rollouts/*' 'rollout_videos/*'
+python3 "$PROJECT/group/r5/rollout_figure.py" "$R5_MODEL"
+```
+
+### 重跑最終驗證
 
 以下為選用的完整 450 回合，原機約 2 小時 5 分。與單獨重跑 seed 42 無關。每組在獨立目錄啟動，`timed.py` 只在執行時插入計時，保留原判分與終止條件。比較基準沿用公開的首跑紀錄。
 

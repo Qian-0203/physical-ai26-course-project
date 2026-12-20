@@ -17,7 +17,7 @@
 ## 0. 目前狀況（12/20）
 
 - **最終模型採用 ACT [R5](r5/README.md)**（TE 0.01）。團隊統一比較用 seed 42，**49/50**。seed 42–44 各 49/50，合計 **147/150（98%）**。同三組的 [R4](r4/README.md) 為 141/150，原版 `act_r123b` 200k 為 138/150，`dp_r12ft` 為 126/150。
-- **最終驗證**共 439/450。新 seed 48–52 為 **243/250（97.2%）**，另 200 回合重跑 seed 42、46，逐題成敗都和首跑一致。十個不同 seed 各取第一次共 **488/500（97.6%）**。見[英文報告與圖](report/act_r5.md)。
+- **最終驗證**共 439/450。新 seed 48–52 為 **243/250（97.2%）**。其中 seed 50 首跑 **50/50**，51、52 分別 49/50、48/50。另 200 回合重跑 seed 42、46，逐題成敗都和首跑一致。十個不同 seed 各取第一次共 **488/500（97.6%）**。見[英文報告與圖](report/act_r5.md)。
 - **重要發現**：DP `dp_r123b` 同一個 checkpoint、同一個 seed 跑兩次，50 次裡有 20 次結果不同（34 → 38）。一次 50 回合的成功率大約有 ±4 的誤差，比較模型時要記得。
 - **DP 200k（實驗 A2）完成**：`dp_r123b_200k` 從頭訓練 200k 步 **42/50**（100k 是 34/50），和 fine-tune 的 `dp_r12ft` 45/50 在誤差內：訓練夠久就能同時學會近端和遠端，fine-tune 只要 30k 步。
 - **其他進度**：`dp_r12ft` 三個 seed（42/43/44）45、39、42，平均 **42/50（84%）**；Victor 的 ACT：`act_r12`（r12）29/50，`act_r123b`（r123b）100k 步 39/50、200k 步 **46/50**（都開 temporal ensembling）；Kevin 的 GR00T：`groot_r12` 已訓練完並上傳（[`kkyucheng/groot_r12`](https://huggingface.co/kkyucheng/groot_r12) @ `0769cdf`），rollout **14/50**；`groot_r123b`（r123b）也已上傳（[`kkyucheng/groot_r123b`](https://huggingface.co/kkyucheng/groot_r123b) @ `36c6a2c`），12k 步 20/50、9k 步 **39/50**；`groot_r12_frozen`（凍結動作頭，[`kkyucheng/groot_r12_frozen`](https://huggingface.co/kkyucheng/groot_r12_frozen) @ `768d4ac`）**32/50**；`groot_r12ft`（`groot_r12` 用 r123b 再練 6k 步，lr 1e-5，[`kkyucheng/groot_r12ft`](https://huggingface.co/kkyucheng/groot_r12ft) @ `71b0d6a`）**40/50**；`groot_r123b_frozen`（r123b，凍結動作頭，[`kkyucheng/groot_r123b_frozen`](https://huggingface.co/kkyucheng/groot_r123b_frozen) @ `a321b98`）9k 步 32/50，其他 checkpoint 待跑；中間 checkpoint 在各 repo 的 `step-*` 分支，版本見 `experiments/log.md`。
@@ -54,11 +54,11 @@
 | 1 | ACT 結果：訓練 + rollout（seed 42、50 次）+ loss curve | §3 §4 | Victor | 🟡 | 評測一定要用 `eval/cup_stacking_eval.py`、seed 42、50 次，才能和 DP 比；資料集用公開的 `cup_stacking_r12`；成功率和 HF hash 寫進 `experiments/log.md`。**`act_r12` 完成**：25/50，temporal ensembling 29/50，HF [`Bing-lin/act_r12`](https://huggingface.co/Bing-lin/act_r12) @ `b557ff1`，已寫進 log.md；**`act_r123b` 200k 46/50**（100k 39/50；r123b @ `8d7522b`），HF [`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`；loss curve 截圖還沒做 |
 | 2 | GR00T 結果：同上 | §3 §4 | Kevin | 🟡 | 同上；16–24 GB GPU 要加 `--policy.tune_diffusion_model=false`（見 `docs/lerobot_training.md` §4） |
 | 3 | 對 r12、r3 跑 verify，產生覆蓋率圖 | §4 Data Quality | Jerry | ✅ | r3、r123b 三軸達標，r12 只差藍杯一格；結果在 [`data_verification/`](data_verification/README.md)。照 `docs/data_verification.md`；資料集從 HF 下載（r1、r12、r3 都公開）；圖在 `stores/<name>/figures/` |
-| 4 | compare：資料覆蓋範圍內 vs 外的成功率 | §4 Data Quality | Jerry | 🟡 | DP 完成：`dp_r12` 範圍內 35/46、範圍外 0/4，`dp_r123b`、`dp_r12ft` 全在範圍內；ACT、GR00T 還缺公開的 rollout log；見 [`data_verification/`](data_verification/README.md)。需要 rollout 的 `.jsonl`，已放在各模型 HF repo 的 `rollouts/`：[dp_r12](https://huggingface.co/Qian0203/dp_r12/tree/main/rollouts)、[dp_r123b](https://huggingface.co/Qian0203/dp_r123b/tree/main/rollouts)、[dp_r12ft](https://huggingface.co/Qian0203/dp_r12ft/tree/main/rollouts)；指令見 `docs/rollout.md` §5.8 |
+| 4 | compare：資料覆蓋範圍內 vs 外的成功率 | §4 Data Quality | Jerry | 🟡 | DP 完成：`dp_r12` 範圍內 35/46、範圍外 0/4，`dp_r123b`、`dp_r12ft` 全在範圍內；ACT R5 已完成[十組比較](data_verification/r5/compare_r5.txt)，範圍內 488/500，範圍外無樣本。GR00T 還缺公開的 rollout log；見 [`data_verification/`](data_verification/README.md)。需要 rollout 的 `.jsonl`，已放在各模型 HF repo 的 `rollouts/`：[dp_r12](https://huggingface.co/Qian0203/dp_r12/tree/main/rollouts)、[dp_r123b](https://huggingface.co/Qian0203/dp_r123b/tree/main/rollouts)、[dp_r12ft](https://huggingface.co/Qian0203/dp_r12ft/tree/main/rollouts)；指令見 `docs/rollout.md` §5.8 |
 | 5 | 看失敗影片、分類失敗原因、截圖 | §4 Policy Results | kai | ✅ | 影片（seed 42，前鏡頭 + 腕部鏡頭，檔名 `epNN_succeeded/failed.mp4`）在 HF，可直接在網頁播放：[dp_r123b](https://huggingface.co/Qian0203/dp_r123b/tree/main/rollout_videos/seed42)（38/50，先看兩次都失敗的 ep02、ep03、ep39、ep48）、[dp_r12ft](https://huggingface.co/Qian0203/dp_r12ft/tree/main/rollout_videos/seed42)（43/50，先看兩次都失敗的 ep20、ep26）、[dp_r12](https://huggingface.co/Qian0203/dp_r12/tree/main/rollout_videos/seed42)（34/50，兩次都失敗的有 12 個，例如 ep39、ep48）；同一次的 log 是 `rollouts/seed42_run2_video.jsonl`hover 5 支全在 dp_r123b 近端，dp_r12ft 為 0；見 analysis/README.md §6 |
-| 6 | LeRobot 資料集視覺化截圖 | §2 | 待認領 | ⬜ | 照 `docs/lerobot_dataset_visualizer.md`，公開資料集可以直接在網頁上看 |
-| 7 | W&B loss curve 截圖（每個模型） | §4 Policy Results | 各模型負責人 | ⬜ | W&B project `group8_cup_stacking` |
-| 8 | 最好的 checkpoint 上傳 HF（報告必附） | §7 | Qian | ✅ | DP：[`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) @ `fa33502`（45/50）。ACT：[`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`（200k，46/50），[`PiXelManKao/act_r123b_r4`](https://huggingface.co/PiXelManKao/act_r123b_r4) @ `690a2c0`（再微調 5k，47/50，兩者都用 TE 0.01）。**最終 [ACT R5](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d) @ `53eac18`（49/50）** |
+| 6 | LeRobot 資料集視覺化截圖 | §2 | Cody | ✅ | R5 episode 0 的[起點](report/act_r5_demo_start.jpg)、[最後一幀](report/act_r5_demo_end.jpg)、[動作與關節狀態](report/act_r5_demo_signals.jpg) |
+| 7 | W&B loss curve 截圖（每個模型） | §4 Policy Results | 各模型負責人 | 🟡 | W&B project `group8_cup_stacking`。R5 已附[日誌曲線](report/act_r5.pdf)，訓練時未啟用 W&B，事後匯入的離線紀錄尚未同步至團隊專案 |
+| 8 | 最好的 checkpoint 上傳 HF（報告必附） | §7 | Qian | ✅ | DP：[`Qian0203/dp_r12ft`](https://huggingface.co/Qian0203/dp_r12ft) @ `fa33502`（45/50）。ACT：[`Bing-lin/act_r123b`](https://huggingface.co/Bing-lin/act_r123b) @ `29f6f1f`（200k，46/50），[`PiXelManKao/act_r123b_r4`](https://huggingface.co/PiXelManKao/act_r123b_r4) @ `690a2c0`（再微調 5k，47/50，兩者都用 TE 0.01）。**最終 [ACT R5](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634) @ `3bfe8df`（49/50）** |
 | 9 | 最後的模型多跑幾個 seed（例如 42、43、44）取平均 | §4 | Qian（DP）、Cody（ACT） | 🟡 | `dp_r12ft` 84%、`act_r123b` 200k 92%、R5 98%（42–44）已完成，R5 另驗證新 seed 48–52 為 97.2%；`dp_r123b_200k`（seed 42：42/50）還缺 seed 43、44 |
 | 10 | 報告初稿 §1 任務、§2 資料、§5 討論；投影片 | 全篇 | 待認領 | ⬜ | 大綱與檢查清單在 `report/outline.md`；數字都在 `experiments/log.md` |
 | 11 | 每個人寫自己的部分 + 貢獻比例 | §6 | 全員 | ⬜ | 12/20 前 |
@@ -79,7 +79,7 @@
 | 資料集 R4（9 筆） | [`PiXelManKao/cup_stacking_r4`](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r4) @ `98d9251` | 近端長距離補充，與 r123b 合併共 547 筆。見 [分析與重現方式](r4/README.md) |
 | 資料集 R5（20 筆） | [`PiXelManKao/cup_stacking_r5`](https://huggingface.co/datasets/PiXelManKao/cup_stacking_r5/tree/8eb4153f51fe3f738b7a759b5b99567d3625fa4a) @ `8eb4153` | 近端長距離分四區補強，r123b + R4 + R5 共 567 筆 |
 | ACT R4 與續訓對照 | [R4](https://huggingface.co/PiXelManKao/act_r123b_r4) @ `690a2c0`、[對照](https://huggingface.co/PiXelManKao/act_r123b_control) @ `ebebd25` | 兩組皆從 `act_r123b` 200k 微調 5k。重現評測用 `config_te.json` |
-| **最終 ACT R5** | [`PiXelManKao/act_r123b_r5`](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d) @ `53eac18` | R4 再微調 5k。預設 `config.json` 已開 TE 0.01，含訓練參數與[評測紀錄](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/53eac1805cdb8caaa15b92ad563e264ed4422a2d/validation) |
+| **最終 ACT R5** | [`PiXelManKao/act_r123b_r5`](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634) @ `3bfe8df` | R4 再微調 5k。預設 `config.json` 已開 TE 0.01，含訓練參數與[評測紀錄](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634/validation) |
 | 模型 `dp_r12`（基準，35/50） | [`Qian0203/dp_r12`](https://huggingface.co/Qian0203/dp_r12) @ `4c47d4d` | 比較基準；實驗 A1 直接拿來跑 |
 | 模型 `dp_r123b`（34–38/50） | [`Qian0203/dp_r123b`](https://huggingface.co/Qian0203/dp_r123b) @ `5c37e04` | 第三輪模型 |
 | 模型 `dp_r123b_200k`（42/50） | [`Qian0203/dp_r123b_200k`](https://huggingface.co/Qian0203/dp_r123b_200k) @ `848d3d7` | r123b 從頭訓練 200k 步（實驗 A2 的結果） |
@@ -186,7 +186,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 |---|---|
 | 資料集 | `cup_stacking_r1` 125 筆（HF @ `8e0a504`）、[`cup_stacking_r12`](https://huggingface.co/datasets/Qian0203/cup_stacking_r12) 369 筆（HF @ `c151349`）、[`cup_stacking_r3`](https://huggingface.co/datasets/Qian0203/cup_stacking_r3) 169 筆（HF @ `8a0be84`）、[`cup_stacking_r123b`](https://huggingface.co/datasets/Qian0203/cup_stacking_r123b) = r12 + r3 538 筆（HF @ `8d7522b`），都公開 |
 | 收資料成功率 | r1 125/160（78%）；r2 244/452（54%）；r3 遠端 95/144（自適應階段）、暖光 74/129，R4 9/20、R5 20/32（合併後 567 筆） |
-| 資料覆蓋率（verify） | r1 三軸都未達標；r2 燈光 9/9、顏色描述達標、位置 blue 15/16、pink 16/16；r12（合併）位置 blue 15/16，其餘達標；r3、r123b 三軸都達標 |
+| 資料覆蓋率（verify） | r1 三軸都未達標；r2 燈光 9/9、顏色描述達標、位置 blue 15/16、pink 16/16；r12（合併）位置 blue 15/16，其餘達標；r3、r123b、[R4、R5](data_verification/README.md) 三軸都達標 |
 | 策略成功率（rollout seed 42，50 次） | `dp_r1` 2/50 → `dp_r12` **35/50** → `dp_r123b` 34/50（重跑 38/50）→ `dp_r12ft`（fine-tune）**45/50**（seed 43、44：39、42，平均 84%）；`dp_r123b_200k` 42/50；ACT `act_r12`（同一份 r12）25/50，temporal ensembling 29/50；ACT `act_r123b`（同一份 r123b）100k + temporal ensembling 39/50，200k **46/50** → R4 47/50 → **R5 49/50** |
 
 ---
@@ -197,6 +197,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 
 | 日期 | 誰 | 做了什麼 | 結果 / 連結 |
 |---|---|---|---|
+| 12/20 | Cody | 補上 R5 三軸驗證、十組首跑、LeRobot 截圖與 [50 支評測影片](https://huggingface.co/PiXelManKao/act_r123b_r5/tree/3bfe8df46724ec21f748ff078a73d4add1660634/rollout_videos/seed42) | 最高 seed 50 首跑 50/50。seed 42 補錄 50/50，只有第 44 題轉成功，首跑仍列 49/50。[報告](report/act_r5.md) |
 | 12/20 | Cody | R5 補 20 筆，與等步數續訓對照，再凍結權重驗證 450 回合 | **採用 R5**，新 seed 243/250，重跑 196/200，模型、資料和評測已公開。見[紀錄](experiments/log.md#act-r5-final-model-1220-cody)與[報告](report/act_r5.md) |
 | 12/20 | Cody | ACT R4 小規模測試，收集近端長距離示範 9/20 筆，和只續訓 r123b 各跑 5k 步 | seed 42–44 各 **47/50，合計 141/150（94%）**，原模型 138、只續訓 136。新 seed 45 兩組微調都 49/50，先保留候選。見 [實驗紀錄](experiments/log.md#act-r4-pilot-1220-cody) |
 | 12/19 | Cody | 在 L40S 重跑 Victor 的 `act_r123b` 200k，補 seed 43、44，測 3 個 TE 係數 | **46、47、45/50（平均 92%）**；seed 42 三種係數都失敗在同 4 回合，沿用 0.01。見 [實驗紀錄](experiments/log.md#act-200k-multi-seed-evaluation-and-te-sweep-1219-cody) |
@@ -234,6 +235,7 @@ python scripts/rollout.py --task=eval/cup_stacking_eval.py \
 | 環境設定、每一步怎麼跑（英文） | [`SETUP.md`](SETUP.md) |
 | 每輪實驗紀錄（資料集、checkpoint、成功率） | [`experiments/log.md`](experiments/log.md) |
 | 最終模型、重現與報告圖 | [ACT R5](r5/README.md) · [英文報告](report/act_r5.md) |
+| R5 評測逐題紀錄 | [十組首跑](https://huggingface.co/PiXelManKao/act_r123b_r5/blob/3bfe8df46724ec21f748ff078a73d4add1660634/rollouts/first_runs.csv) · [錄影版](https://huggingface.co/PiXelManKao/act_r123b_r5/blob/3bfe8df46724ec21f748ff078a73d4add1660634/rollouts/seed42_video.jsonl) · [截圖](report/act_r5_rollout.png) |
 | 跑過的指令（腳本自動寫入） | [`experiments/commands.log`](experiments/commands.log) |
 | 報告大綱與待辦 | [`report/outline.md`](report/outline.md) |
 | Data verification：verify、compare 結果與報告 §4 英文草稿（Jerry） | [`data_verification/`](data_verification/README.md) |
